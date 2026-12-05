@@ -15,7 +15,7 @@ import canonicalize from "canonicalize";
 import { db } from "./db";
 import { logEvent } from "./assets";
 import { runExclusive } from "./registry";
-import type { IntegrityRecord } from "./types";
+import type { DemoResult, IntegrityRecord } from "./types";
 
 export const demoEnabled = () => process.env.DEMO_MODE === "true";
 
@@ -91,18 +91,6 @@ async function locate(assetId: string) {
     throw new DemoError(404, `No stored record for ${asset.tarId} version ${current.version}`);
   }
   return { asset, current, dir, csv, receipt, recordPath: path.join(dir, `${receipt.fileId}.json`) };
-}
-
-export interface DemoResult {
-  assetId: string;
-  tarId: string;
-  version: number;
-  /** Checksum the registry now serves */
-  registryChecksum: string;
-  /** Checksum registered on-chain; never changed by the demo */
-  originalChecksum: string;
-  simulation: true;
-  message: string;
 }
 
 /** Insider edit: the registry's copy now claims `fileHash`, with a checksum to match. The chain is untouched. */

@@ -61,6 +61,18 @@ export interface Asset {
   createdAt: string;
 }
 
+export interface DemoResult {
+  assetId: string;
+  tarId: string;
+  version: number;
+  /** Checksum the Registry now serves. */
+  registryChecksum: string;
+  /** Checksum registered on-chain; never changed by the demo. */
+  originalChecksum: string;
+  simulation: true;
+  message: string;
+}
+
 export type StepKey = "hash" | "fetch" | "recompute" | "chain" | "proof" | "compare";
 
 export interface VerificationStep {
