@@ -92,3 +92,237 @@ textarea,
 select {
   -webkit-tap-highlight-color: transparent;
 }
+
+.proof-receipt-print {
+  display: none;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 9mm;
+}
+
+@media print {
+  html,
+  body {
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #0f172a !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  body *:not(.proof-receipt-print):not(.proof-receipt-print *):not(:has(.proof-receipt-print)) {
+    display: none !important;
+  }
+
+  .proof-receipt-actions {
+    display: none !important;
+  }
+
+  .proof-receipt-print,
+  .proof-receipt-print * {
+    visibility: visible !important;
+  }
+
+  .proof-receipt-print {
+    position: fixed !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: #fff !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+    font: 8pt/1.28 Arial, Helvetica, sans-serif !important;
+    print-color-adjust: exact;
+  }
+
+  .proof-receipt-print * {
+    box-sizing: border-box !important;
+    color: inherit !important;
+    border-color: #cbd5e1 !important;
+    print-color-adjust: exact;
+  }
+
+  .receipt-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8mm;
+    padding-bottom: 3mm;
+    border-bottom: 1px solid #cbd5e1;
+  }
+
+  .receipt-brand {
+    margin: 0;
+    font-size: 15pt;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .receipt-muted {
+    margin: 1mm 0 0;
+    color: #475569 !important;
+    font-size: 7pt;
+  }
+
+  .receipt-status {
+    text-align: right;
+  }
+
+  .receipt-status h1 {
+    margin: 0;
+    font-size: 12pt;
+    font-weight: 700;
+  }
+
+  .receipt-status p {
+    margin: 1mm 0 0;
+    color: #475569 !important;
+    font-size: 7pt;
+    text-transform: uppercase;
+  }
+
+  .receipt-message {
+    margin: 3mm 0;
+    padding: 2mm 3mm;
+    border-left: 2px solid #64748b;
+    background: #f8fafc !important;
+    overflow-wrap: anywhere;
+  }
+
+  .receipt-simulation {
+    margin: 2mm 0;
+    padding: 1.5mm 2mm;
+    border: 1px solid #f59e0b !important;
+    background: #fffbeb !important;
+    color: #78350f !important;
+    font-size: 7pt;
+    font-weight: 700;
+  }
+
+  .receipt-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 3mm;
+    margin-bottom: 3mm;
+  }
+
+  .receipt-section {
+    margin: 0 0 3mm;
+    padding: 2.5mm;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 1mm;
+    background: #fff !important;
+    break-inside: avoid;
+  }
+
+  .receipt-section h2,
+  .receipt-recheck h2 {
+    margin: 0 0 2mm;
+    font-size: 8pt;
+    font-weight: 700;
+  }
+
+  .receipt-data-grid {
+    display: grid;
+    gap: 1.5mm;
+    margin: 0;
+  }
+
+  .receipt-data-grid > div {
+    display: grid;
+    grid-template-columns: 34mm minmax(0, 1fr);
+    gap: 2mm;
+    align-items: start;
+  }
+
+  .receipt-data-grid dt {
+    color: #475569 !important;
+    font-weight: 600;
+  }
+
+  .receipt-data-grid dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .receipt-hash {
+    font-family: var(--font-geist-mono), monospace !important;
+    font-size: 6.5pt;
+    word-break: break-all;
+  }
+
+  .receipt-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2mm 3mm;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .receipt-step {
+    min-width: 0;
+    padding-top: 1.5mm;
+    border-top: 1px solid #e2e8f0 !important;
+    break-inside: avoid;
+  }
+
+  .receipt-step-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 2mm;
+    font-size: 7pt;
+    font-weight: 600;
+  }
+
+  .receipt-step p {
+    margin: 1mm 0 0;
+    color: #475569 !important;
+    font-size: 6pt;
+    overflow-wrap: anywhere;
+  }
+
+  .receipt-recheck {
+    margin-top: 2mm;
+    padding: 2.5mm;
+    border: 1px solid #94a3b8 !important;
+    border-radius: 1mm;
+    background: #f8fafc !important;
+    break-inside: avoid;
+  }
+
+  .receipt-recheck ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3mm;
+    margin: 0;
+    padding-left: 4mm;
+    color: #334155 !important;
+    font-size: 7pt;
+  }
+
+  .receipt-recheck li {
+    padding-left: 1mm;
+    overflow-wrap: anywhere;
+  }
+
+  .receipt-recheck code {
+    font-family: var(--font-geist-mono), monospace !important;
+    font-size: 6.5pt;
+  }
+
+  .receipt-footer {
+    margin-top: 2mm;
+    color: #475569 !important;
+    font-size: 6pt;
+  }
+}

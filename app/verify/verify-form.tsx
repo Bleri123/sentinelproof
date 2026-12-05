@@ -26,14 +26,16 @@ import {
 } from "react";
 import type { Asset, Category, Outcome, VerificationResult, VerificationStep } from "@/lib/types";
 import { sha256File } from "@/lib/browser-hash";
+import { buildProofReceipt } from "@/lib/proof-receipt";
 import { completeVerificationSteps, failClosedVerification, isVerificationResult, outcomeTone } from "@/lib/verification-ui";
 import { CopyButton } from "@/app/components/ui/copy-button";
 import { HashDiff } from "@/app/components/ui/hash-diff";
 import { HashDisplay } from "@/app/components/ui/hash-display";
+import { ProofReceiptActions } from "@/app/components/proof-receipt-actions";
 import { StatusBadge } from "@/app/components/ui/status-badge";
 import { ErrorBanner } from "@/app/components/ui/states";
 
-type AssetOption = Pick<Asset, "id" | "name" | "category" | "status" | "currentVersion">;
+type AssetOption = Pick<Asset, "id" | "name" | "category" | "status" | "currentVersion" | "contractAddress" | "network">;
 type RequestState = "ready" | "submitting" | "result" | "error";
 
 const CATEGORIES: Category[] = [
@@ -114,6 +116,17 @@ function isCategory(value: unknown): value is Category {
   return typeof value === "string" && CATEGORIES.some((category) => category === value);
 }
 
+function isNetwork(value: unknown): value is Asset["network"] {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "chainId" in value &&
+    typeof value.chainId === "number" &&
+    "name" in value &&
+    typeof value.name === "string"
+  );
+}
+
 function parseAssetOptions(value: unknown): AssetOption[] | null {
   if (!Array.isArray(value)) return null;
   const parsed: AssetOption[] = [];
@@ -131,7 +144,10 @@ function parseAssetOptions(value: unknown): AssetOption[] | null {
       typeof item.status !== "string" ||
       !REGISTRATION_STATUSES.some((status) => status === item.status) ||
       !("currentVersion" in item) ||
-      typeof item.currentVersion !== "number"
+      typeof item.currentVersion !== "number" ||
+      !("network" in item) ||
+      !isNetwork(item.network) ||
+      ("contractAddress" in item && item.contractAddress !== undefined && typeof item.contractAddress !== "string")
     ) {
       return null;
     }
@@ -141,6 +157,8 @@ function parseAssetOptions(value: unknown): AssetOption[] | null {
       category: item.category,
       status: item.status,
       currentVersion: item.currentVersion,
+      contractAddress: "contractAddress" in item && typeof item.contractAddress === "string" ? item.contractAddress : undefined,
+      network: item.network,
     });
   }
   return parsed;
@@ -226,6 +244,12 @@ export function VerifyForm() {
   const busy = requestState === "submitting";
   const canVerify = Boolean(file && fileHash && !hashing && !busy);
   const selectedAsset = assets.find((item) => item.id === selectedAssetId);
+  const receiptAsset = result
+    ? result.assetId
+      ? assets.find((item) => item.id === result.assetId)
+      : selectedAsset
+    : undefined;
+  const proofReceipt = result ? buildProofReceipt(result, receiptAsset) : null;
   const steps = result ? completeVerificationSteps(result.steps) : [];
   const proofPassed = steps.find((step) => step.key === "proof")?.status === "ok";
   const showFileComparison = Boolean(
@@ -523,6 +547,8 @@ export function VerifyForm() {
                 </div>
               ) : null}
             </section>
+
+            {proofReceipt ? <ProofReceiptActions receipt={proofReceipt} /> : null}
 
             <section className="surface-card overflow-hidden rounded-xl">
               <div className="flex items-center justify-between border-b border-white/[0.055] px-5 py-4">
