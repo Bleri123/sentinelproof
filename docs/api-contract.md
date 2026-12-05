@@ -68,6 +68,7 @@ Everything the overview shows, from the database: `assets` (total, registered, p
 
 ### `GET /api/health`
 Returns `Health`: registry reachable, chain id and block number, queue depth.
+The Settings connection test adds `?record=true` to log its result as a connection activity event.
 
 ## Demo only (behind `DEMO_MODE=true`)
 
