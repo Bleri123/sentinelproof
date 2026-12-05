@@ -32,6 +32,8 @@ export class RegistryNotFoundError extends Error {
 // Parallel registrations fail (shared wallet nonce), so POST and PUT go through one queue.
 const writeQueue = new PQueue({ concurrency: 1 });
 export const queueDepth = () => writeQueue.size + writeQueue.pending;
+/** Run work that must not overlap a registry write (the demo edits the registry's storage). */
+export const runExclusive = <T>(fn: () => Promise<T>) => writeQueue.add(fn) as Promise<T>;
 
 export const normaliseChecksum = (c: string) => "0x" + String(c).toLowerCase().replace(/^0x/, "");
 export const contractAddressOf = (tarId: string) => tarId.split(":").pop()!.toLowerCase();
