@@ -5,6 +5,7 @@
 #   Registry API   http://localhost:8080/api/v1/TAR   (Swagger: http://localhost:8080/swagger)
 #   Blockchain RPC http://localhost:8545              (Anvil, chain id 31337)
 #   Explorer       http://localhost:5100              (Otterscan)
+#   Database       postgresql://localhost:5433        (PostgreSQL, local dev credentials only)
 name: sentinelproof
 
 services:
@@ -46,6 +47,24 @@ services:
     environment:
       ERIGON_URL: "http://127.0.0.1:8545"
 
+  postgres:
+    # App database: assets, TAR ids, versions, verifications, activity. Never file contents.
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: sentinel
+      POSTGRES_PASSWORD: sentinel-local-dev
+      POSTGRES_DB: sentinelproof
+    ports:
+      - "5433:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sentinel -d sentinelproof"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 volumes:
   registry-data:
   anvil-state:
+  pg-data:
