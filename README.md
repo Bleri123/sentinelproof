@@ -18,6 +18,19 @@ A match proves the file is unchanged since registration. It does **not** prove t
 
 ## Run it
 
+### Everything in Docker (one command)
+
+Requirements: Docker Desktop.
+
+```bash
+docker compose --profile app up -d --build
+```
+
+Then open http://localhost:3000 (health check: http://localhost:3000/api/health). Database migrations run automatically.
+Stop with `docker compose --profile app down`; add `-v` to also delete the data.
+
+### For development
+
 Requirements: Docker Desktop, Node.js 20+.
 
 ```bash
@@ -58,7 +71,8 @@ lib/chain.ts         read-only chain access (ethers.js)
 prisma/              database schema and migrations
 scripts/spike.mjs    day 1 integration spike
 docs/                spike results, API contract
-docker-compose.yml   registry, chain, explorer
+docker-compose.yml   registry, chain, explorer, database, app (profile "app")
+Dockerfile           production image of the app
 ```
 
 ## Security notes
