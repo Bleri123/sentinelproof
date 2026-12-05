@@ -81,6 +81,9 @@ function isAsset(value: unknown): value is Asset {
     isCategory(value.category) &&
     "status" in value &&
     (value.status === "pending" || value.status === "registered" || value.status === "failed") &&
+    "updating" in value &&
+    typeof value.updating === "boolean" &&
+    (!("versionError" in value) || value.versionError === undefined || typeof value.versionError === "string") &&
     "network" in value &&
     typeof value.network === "object" &&
     value.network !== null &&

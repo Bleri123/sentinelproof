@@ -149,6 +149,37 @@ function hasExpectedProofFailure(result: VerificationResult) {
   );
 }
 
+function hasExpectedRecordProof(result: VerificationResult, expectedVersion: number) {
+  const steps = completeVerificationSteps(result.steps);
+  const status = (key: VerificationStep["key"]) => steps.find((step) => step.key === key)?.status;
+  const checksums = [result.record?.checksum, result.recomputedChecksum, result.onChainChecksum];
+  return (
+    result.record?.version === expectedVersion &&
+    status("fetch") === "ok" &&
+    status("recompute") === "ok" &&
+    status("chain") === "ok" &&
+    status("proof") === "ok" &&
+    checksums.every((checksum) => typeof checksum === "string" && checksum.length > 0) &&
+    new Set(checksums.map((checksum) => normalizedHex(checksum ?? ""))).size === 1
+  );
+}
+
+function hasExpectedRecordProofFailure(result: VerificationResult, expectedVersion: number) {
+  const steps = completeVerificationSteps(result.steps);
+  const status = (key: VerificationStep["key"]) => steps.find((step) => step.key === key)?.status;
+  return (
+    result.record?.version === expectedVersion &&
+    status("fetch") === "ok" &&
+    status("recompute") === "ok" &&
+    status("chain") === "ok" &&
+    status("proof") === "fail" &&
+    Boolean(result.record?.checksum && result.recomputedChecksum) &&
+    normalizedHex(result.record?.checksum ?? "") === normalizedHex(result.recomputedChecksum ?? "") &&
+    Boolean(result.recomputedChecksum && result.onChainChecksum) &&
+    normalizedHex(result.recomputedChecksum ?? "") !== normalizedHex(result.onChainChecksum ?? "")
+  );
+}
+
 export function failClosedVerification(result: VerificationResult): VerificationResult {
   const steps = completeVerificationSteps(result.steps);
   const inconsistent =
@@ -164,4 +195,19 @@ export function failClosedVerification(result: VerificationResult): Verification
     };
   }
   return { ...result, steps };
+}
+
+export function failClosedRecordProof(result: VerificationResult, expectedVersion: number): VerificationResult {
+  const valid =
+    (result.outcome === "verified" && hasExpectedRecordProof(result, expectedVersion)) ||
+    (result.outcome === "proof_failed" && hasExpectedRecordProofFailure(result, expectedVersion));
+  if ((result.outcome === "verified" || result.outcome === "proof_failed") && !valid) {
+    return {
+      ...result,
+      outcome: "error",
+      message: "The record-proof response did not match the required checks. No proof result was trusted.",
+      steps: completeVerificationSteps(result.steps),
+    };
+  }
+  return { ...result, steps: completeVerificationSteps(result.steps) };
 }

@@ -22,6 +22,8 @@ model Asset {
   error           String?
   /// True while a new version (registry PUT) is queued
   updating        Boolean  @default(false)
+  /// Failure message from the most recent version update
+  versionError    String?
   tarId           String?  @unique
   contractAddress String?
   chainId         Int      @default(31337)

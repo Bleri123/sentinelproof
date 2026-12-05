@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { VerificationResult, VerificationStep } from "./types";
-import { completeVerificationSteps, failClosedVerification, outcomeTone } from "./verification-ui";
+import {
+  completeVerificationSteps,
+  failClosedRecordProof,
+  failClosedVerification,
+  outcomeTone,
+} from "./verification-ui";
 
 const successfulSteps: VerificationStep[] = [
   { key: "hash", label: "Hash", status: "ok" },
@@ -106,5 +111,37 @@ describe("outcomeTone", () => {
     expect(outcomeTone("registry_unavailable")).toBe("warning");
     expect(outcomeTone("error")).toBe("danger");
     expect(outcomeTone("verified")).toBe("success");
+  });
+});
+
+describe("failClosedRecordProof", () => {
+  it("accepts a complete matching record proof without requiring a file comparison", () => {
+    const result = failClosedRecordProof({
+      ...verifiedResult,
+      steps: successfulSteps.filter((step) => step.key !== "hash" && step.key !== "compare"),
+    }, 1);
+
+    expect(result.outcome).toBe("verified");
+  });
+
+  it("rejects a proof-only success without matching checksum evidence", () => {
+    const result = failClosedRecordProof({
+      ...verifiedResult,
+      onChainChecksum: "f".repeat(64),
+      steps: successfulSteps.filter((step) => step.key !== "hash" && step.key !== "compare"),
+    }, 1);
+
+    expect(result.outcome).toBe("error");
+  });
+
+  it("rejects a valid proof response for a different version", () => {
+    const result = failClosedRecordProof({
+      ...verifiedResult,
+      record: { ...verifiedResult.record!, version: 2 },
+      steps: successfulSteps.filter((step) => step.key !== "hash" && step.key !== "compare"),
+    }, 1);
+
+    expect(result.outcome).toBe("error");
+    expect(result.message).toMatch(/No proof result was trusted/);
   });
 });
