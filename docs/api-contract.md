@@ -1,5 +1,7 @@
 # API contract (v1, 5 Dec 2026)
 
+> **Status:** all routes below are implemented (PR for #1 and #2), except the proof itself: `/api/verify` and `/api/proof` return `outcome: "error"` until `lib/proof.ts` lands (#11). That is deliberate: fail closed.
+
 Our own backend routes (Next.js Route Handlers under `app/api/`). The browser only talks to these, **never** to the Compellio Registry directly.
 Types live in [`lib/types.ts`](../lib/types.ts). Build screens against them with mock data until the real routes land; swap the mocks for `fetch` calls on Wed 9 Dec.
 
@@ -27,6 +29,9 @@ The browser computes `fileHash` with Web Crypto. The file itself is never sent.
 
 ### `POST /api/assets/:id/versions` (new version, registry `PUT`)
 Body: `{ "fileName"?, "fileSize", "fileHash" }`. Returns `202` `Asset`, same polling.
+- `409` if the asset is not registered yet, or a new version is already queued.
+- `404` if the asset does not exist.
+- While queued, the latest version is still the old one; poll until `currentVersion` increases.
 
 ## Verification
 

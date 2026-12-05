@@ -1,0 +1,90 @@
+// SentinelProof database. Stores fingerprints, registry references and history.
+// Never stores file contents.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Asset {
+  id              String   @id @default(cuid())
+  name            String
+  category        String
+  description     String?
+  /// Whether fileName is included in the registered record (file names can be sensitive)
+  includeFileName Boolean  @default(true)
+  /// pending | registered | failed
+  status          String   @default("pending")
+  error           String?
+  /// True while a new version (registry PUT) is queued
+  updating        Boolean  @default(false)
+  tarId           String?  @unique
+  contractAddress String?
+  chainId         Int      @default(31337)
+  currentVersion  Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  versions      AssetVersion[]
+  verifications Verification[]
+  events        ActivityEvent[]
+
+  @@index([status])
+  @@index([category])
+}
+
+model AssetVersion {
+  id           String   @id @default(cuid())
+  assetId      String
+  /// Registry version, starts at 1 (on-chain index is version - 1)
+  version      Int
+  /// SHA-256 of the file bytes, lowercase hex
+  fileHash     String
+  /// Registry checksum, 0x + lowercase hex
+  checksum     String
+  fileSize     Int
+  fileName     String?
+  registeredAt DateTime
+  /// The exact record registered (for display; the registry copy is the source of truth)
+  record       Json
+
+  asset Asset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@unique([assetId, version])
+  @@index([fileHash])
+}
+
+model Verification {
+  id        String   @id @default(cuid())
+  assetId   String?
+  fileHash  String?
+  /// verified | mismatch | proof_failed | pending | registry_unavailable | not_registered | error
+  outcome   String
+  message   String
+  /// Full VerificationResult (steps, checksums)
+  result    Json
+  createdAt DateTime @default(now())
+
+  asset Asset? @relation(fields: [assetId], references: [id], onDelete: SetNull)
+
+  @@index([assetId, createdAt])
+}
+
+model ActivityEvent {
+  id        String   @id @default(cuid())
+  /// registration | verification | mismatch | failure | version | connection
+  type      String
+  title     String
+  detail    String?
+  assetId   String?
+  createdAt DateTime @default(now())
+
+  asset Asset? @relation(fields: [assetId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([type])
+}

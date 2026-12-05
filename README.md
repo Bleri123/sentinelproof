@@ -21,15 +21,18 @@ A match proves the file is unchanged since registration. It does **not** prove t
 Requirements: Docker Desktop, Node.js 20+.
 
 ```bash
-docker compose up -d          # Registry :8080, local chain :8545, explorer :5100
-cp .env.example .env.local
+docker compose up -d          # Registry :8080, chain :8545, explorer :5100, Postgres :5433
+cp .env.example .env          # local dev settings (no real secrets)
 npm install
+npm run db:deploy             # create the database tables
 npm run dev                   # app on http://localhost:3000
 ```
 
 - Registry Swagger: http://localhost:8080/swagger
 - Block explorer: http://localhost:5100
-- Day 1 spike (talks to the real registry and chain): `node scripts/spike.mjs`
+- Day 1 spike (talks to the real registry and chain): `npm run spike`
+- API health check: http://localhost:3000/api/health
+- Browse the database: `npm run db:studio`
 
 ## Architecture
 
@@ -49,6 +52,10 @@ app/                 Next.js screens and app/api route handlers
 lib/registry.ts      Compellio client (canonical JSON, one write at a time)
 lib/proof.ts         independent proof: JCS + SHA-256 + getChecksum
 lib/types.ts         shared API types
+lib/assets.ts        asset service: register, versions, verification history, activity
+lib/db.ts            Prisma client
+lib/chain.ts         read-only chain access (ethers.js)
+prisma/              database schema and migrations
 scripts/spike.mjs    day 1 integration spike
 docs/                spike results, API contract
 docker-compose.yml   registry, chain, explorer
