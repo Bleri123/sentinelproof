@@ -84,7 +84,8 @@ export function isVerificationResult(value: unknown): value is VerificationResul
     (!("record" in value) || value.record === undefined || isChecksumRecord(value.record)) &&
     (!("recomputedChecksum" in value) || value.recomputedChecksum === undefined || typeof value.recomputedChecksum === "string") &&
     (!("onChainChecksum" in value) || value.onChainChecksum === undefined || typeof value.onChainChecksum === "string") &&
-    (!("matchedOlderVersion" in value) || value.matchedOlderVersion === undefined || typeof value.matchedOlderVersion === "number")
+    (!("matchedOlderVersion" in value) || value.matchedOlderVersion === undefined || typeof value.matchedOlderVersion === "number") &&
+    (!("simulation" in value) || value.simulation === undefined || typeof value.simulation === "boolean")
   );
 }
 

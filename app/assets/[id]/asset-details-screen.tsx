@@ -28,11 +28,13 @@ import {
 } from "react";
 import type { Asset, AssetVersion, Outcome, VerificationResult, VerificationStep } from "@/lib/types";
 import { sha256File } from "@/lib/browser-hash";
+import { buildProofReceipt } from "@/lib/proof-receipt";
 import { failClosedRecordProof, isVerificationResult } from "@/lib/verification-ui";
 import { getVersionUpdateState } from "@/lib/version-update-state";
 import { CopyButton } from "@/app/components/ui/copy-button";
 import { HashDisplay } from "@/app/components/ui/hash-display";
 import { PageHeader } from "@/app/components/ui/page-header";
+import { ProofReceiptActions } from "@/app/components/proof-receipt-actions";
 import { StatusBadge } from "@/app/components/ui/status-badge";
 import { EmptyState, ErrorBanner, LoadingState } from "@/app/components/ui/states";
 
@@ -723,21 +725,27 @@ export function AssetDetailsScreen({ assetId }: { assetId: string }) {
         </div>
         {asset.verifications.length ? (
           <ol className="divide-y divide-white/[0.045]">
-            {asset.verifications.map((verification, index) => (
-              <li key={`${verification.at}-${verification.outcome}-${index}`} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-start">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <StatusBadge status={verification.outcome} />
-                    <time className="text-[10px] text-slate-600" dateTime={verification.at}>{formatDate(verification.at)}</time>
+            {asset.verifications.map((verification, index) => {
+              const receipt = buildProofReceipt(verification, asset);
+              return (
+                <li key={`${verification.at}-${verification.outcome}-${index}`} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-start">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <StatusBadge status={verification.outcome} />
+                      <time className="text-[10px] text-slate-600" dateTime={verification.at}>{formatDate(verification.at)}</time>
+                    </div>
+                    <p className="mt-2 text-xs leading-5 text-slate-400">{verification.message || OUTCOME_SUMMARY[verification.outcome]}</p>
+                    {verification.fileHash ? <div className="mt-3"><HashDisplay value={verification.fileHash} label="Checked file fingerprint" size="sm" /></div> : null}
                   </div>
-                  <p className="mt-2 text-xs leading-5 text-slate-400">{verification.message || OUTCOME_SUMMARY[verification.outcome]}</p>
-                  {verification.fileHash ? <div className="mt-3"><HashDisplay value={verification.fileHash} label="Checked file fingerprint" size="sm" /></div> : null}
-                </div>
-                <Link href="/verify" className="focus-ring inline-flex h-8 shrink-0 items-center gap-1.5 self-start rounded-md border border-white/[0.07] px-2.5 text-[11px] text-slate-400 hover:bg-white/[0.04] hover:text-slate-200">
-                  <Fingerprint className="size-3.5" /> Verify again
-                </Link>
-              </li>
-            ))}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ProofReceiptActions receipt={receipt} />
+                    <Link href="/verify" className="focus-ring inline-flex h-8 shrink-0 items-center gap-1.5 self-start rounded-md border border-white/[0.07] px-2.5 text-[11px] text-slate-400 hover:bg-white/[0.04] hover:text-slate-200">
+                      <Fingerprint className="size-3.5" /> Verify again
+                    </Link>
+                  </div>
+                </li>
+              );
+            })}
           </ol>
         ) : (
           <div className="p-5">

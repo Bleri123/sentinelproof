@@ -91,6 +91,7 @@ export interface VerificationResult {
   recomputedChecksum?: string; // sha256(canonicalize(record.data)), computed by us
   onChainChecksum?: string; // getChecksum(version - 1)
   matchedOlderVersion?: number; // file matches a superseded version
+  simulation?: boolean;
   steps: VerificationStep[];
   at: string;
 }
