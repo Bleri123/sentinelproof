@@ -5,23 +5,26 @@ The submission video must be **2 minutes or shorter** and show the PoC working w
 
 **Story:** a signed contract says EUR 5,000. Someone changes it to EUR 15,000. Then an insider also edits the stored record so the change looks legitimate. SentinelProof catches both, and only the chain can catch the second.
 
-Files: `samples/service-agreement-SA-2026-118.txt` (original) and `samples/service-agreement-SA-2026-118-TAMPERED.txt` (amount changed).
+The contract is the fixed sample on the guided **Tamper demo** screen (`/demo`, issue #9), the same text as `samples/service-agreement-SA-2026-118.txt`. The screen registers a fresh record on every run and takes every outcome from the API.
 
 | Time | Screen | What happens | Caption |
 |---|---|---|---|
 | 0:00 | Title card | | **SentinelProof**: security records nobody can quietly change. Team ZeroTrust · Compellio Registry API · local blockchain |
-| 0:07 | Overview | Live status: registry reachable, chain block number | Everything here is live: the Compellio Registry and a local blockchain, running in Docker. |
-| 0:15 | Register | Drop the original contract | The file is fingerprinted with SHA-256 in the browser. It never leaves this machine. |
-| 0:24 | Register | Name, category, file name left out, submit | Only the fingerprint and minimal metadata are registered. |
-| 0:31 | Register | Pending → **Registered**: TAR id, version 1, checksum | The Compellio Registry stores the record and anchors its checksum on-chain. |
-| 0:42 | Verify | Original contract → **Verified**, six proof steps | Verify the original: the record matches the chain, and the file matches the record. |
-| 0:55 | Verify | Tampered contract (EUR 15,000) → **Mismatch**, differing fingerprint highlighted | Someone changed the amount to EUR 15,000. One character, a completely different fingerprint. |
-| 1:08 | Demo | Insider edit (labelled **simulation**): the stored record now claims the modified file, with a matching checksum | An insider edits the stored record so the forged contract looks registered. |
-| 1:20 | Verify | Tampered contract again → **Proof failed**: registry copy consistent, on-chain checksum differs | The registry looks consistent, but the blockchain still holds the original checksum. Proof failed. |
-| 1:35 | Demo | Restore the record; verify original → Verified | Restored. The original verifies again. |
-| 1:43 | Overview | Integrity alerts counted, chart by outcome | Every check is recorded, with an explicit outcome. No “verified” without a proof. |
-| 1:51 | Closing card | | A match proves the file is unchanged since registration, not that it was correct. github.com/Bleri123/sentinelproof |
-| 2:00 | End | | |
+| 0:05 | Overview | Live status: registry reachable, chain block number | Everything here is live: the Compellio Registry and a local blockchain, running in Docker. |
+| 0:11 | Register | The original contract is dropped in; its SHA-256 appears (not submitted) | Any file is fingerprinted with SHA-256 in the browser. The file itself never leaves this machine. |
+| 0:17 | Tamper demo | Eight steps, contract shown side by side with the modified copy | A service agreement: EUR 5,000 per invoice. Eight steps, all against the real registry and chain. |
+| 0:21 | 1 · Register | Original registered: active asset **Registered** | Only the fingerprint and minimal metadata are registered. The registry anchors the record's checksum on-chain. |
+| 0:33 | 2 · Verify | Original → **Verified** | Verify: the record must match the chain, and the file must match the record. |
+| 0:43 | 3 · Change | Payment clause EUR 5,000 → 15,000; fingerprint comparison | Someone changes the payment to EUR 15,000. One clause, a completely different fingerprint. |
+| 0:51 | 4 · Verify | Modified → **Mismatch** | The changed contract no longer matches what was registered. |
+| 1:01 | 5 · Insider | Insider edit, labelled **simulation**; "Registry is currently altered" | Simulation: an insider rewrites the registry's stored record, and its checksum, to claim the EUR 15,000 version. |
+| 1:09 | 6 · Verify | Modified again → **Proof failed** | The registry looks consistent, but the blockchain still holds the original checksum. The proof fails. |
+| 1:21 | 7 · Restore | Trusted record written back | The trusted record is written back. |
+| 1:27 | 8 · Verify | Original → **Verified** again | The original verifies against the chain again. |
+| 1:36 | Asset details | The same record: fingerprint, TAR contract, registry checksum | The record: its fingerprint, its smart contract on the chain, and the registry checksum. |
+| 1:41 | Asset details | Verification history, one entry per check | Every check is kept with an explicit outcome. No “verified” without a proof. |
+| 1:46 | Closing card | | A match proves: unchanged since registration. Not that the file was correct or safe when registered. github.com/Bleri123/sentinelproof |
+| 1:57 | End | | |
 
 ## Before recording
 1. `docker compose up -d` and the app running (`npm run dev` or the docker `app` profile); `/api/health` shows `"ok":true` twice.
@@ -31,4 +34,6 @@ Files: `samples/service-agreement-SA-2026-118.txt` (original) and `samples/servi
 
 ## Depends on
 - #11 (independent proof module): without it, every verification ends in “error”, so Verified / Mismatch / Proof failed can't be shown.
-- #9 (guided tamper demo screen): until it exists, the recorder triggers the insider edit through `POST /api/demo/tamper-record` and shows the result on the Verify screen.
+- #9 (guided tamper demo screen): done; the recorder clicks through it.
+
+The recorder lists the outcome of each verification at the end and prints **DRAFT** if any of them is "error". Do not upload a draft.
