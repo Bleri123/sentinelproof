@@ -63,6 +63,7 @@ The files are in [samples/](samples/). They are fictional and every record name 
 
 Sample files are stored as binary in git (`.gitattributes`), so line endings never change their hash.
 - Browse the database: `npm run db:studio`
+- Unit tests: `npm test` (no Docker needed; registry and database are mocked)
 
 ## Architecture
 

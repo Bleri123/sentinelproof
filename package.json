@@ -13,7 +13,7 @@
     "postinstall": "prisma generate",
     "spike": "node scripts/spike.mjs",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run --passWithNoTests",
+    "test": "vitest run",
     "seed": "node scripts/seed.mjs"
   },
   "dependencies": {
