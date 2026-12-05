@@ -91,7 +91,7 @@ describe("registry client", () => {
   });
 
   it("reads a specific version with the id:version path", async () => {
-    const fetchMock = vi.fn(async (_url: string) => reply({ id: "t", data: record, checksum: "0xAA", version: 2 }));
+    const fetchMock = vi.fn<(url: string) => Promise<Response>>(async () => reply({ id: "t", data: record, checksum: "0xAA", version: 2 }));
     vi.stubGlobal("fetch", fetchMock);
     await registry.getVersion("urn:tar:x", 2);
     expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/api\/v1\/TAR\/version\/urn:tar:x:2$/);
