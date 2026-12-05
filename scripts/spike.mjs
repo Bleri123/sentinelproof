@@ -35,7 +35,7 @@ async function chainChecksums(id) {
   const total = Number(await c.totalVersions());
   const out = { totalVersions: total };
   for (let v = 0; v <= total + 1; v++) {
-    try { out[`getChecksum(${v})`] = await c.getChecksum(v); } catch (e) { out[`getChecksum(${v})`] = "reverts"; }
+    try { out[`getChecksum(${v})`] = await c.getChecksum(v); } catch { out[`getChecksum(${v})`] = "reverts"; }
   }
   return out;
 }
