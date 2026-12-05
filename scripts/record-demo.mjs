@@ -103,7 +103,7 @@ const outcomes = []; // what the demo screen showed for each verification, check
 async function step(action, next, text, label, hold, focus) {
   await caption(text, { step: label });
   await show(page.getByRole("button", { name: action }));
-  await sleep(1600);
+  await sleep(1200);
   await page.getByRole("button", { name: action }).click();
   const done = next ? page.getByRole("button", { name: next }) : page.getByRole("button", { name: "Start a new demo" });
   await done.waitFor({ timeout: 90000 });
@@ -122,7 +122,7 @@ async function step(action, next, text, label, hold, focus) {
 }
 
 // ================================================================== scenes (see docs/demo-script.md)
-await card("SentinelProof", ["Security records nobody can quietly change.", "Team ZeroTrust · Compellio Registry API · local blockchain"], 5000);
+await card("SentinelProof", ["Security records nobody can quietly change.", "Team ZeroTrust · Compellio Registry API · local blockchain"], 4500);
 
 await goto("/");
 await caption("Everything here is live: the Compellio Registry and a local blockchain, running in Docker.");
@@ -145,15 +145,15 @@ await sleep(3500);
 await step("Register original contract", "Verify original contract",
   "Only the fingerprint and minimal metadata are registered. The registry anchors the record's checksum on-chain.", "1 · Register", 4500, "Active asset");
 await step("Verify original contract", "Change amount to EUR 15,000",
-  "Verify: the record must match the chain, and the file must match the record.", "2 · Verify", 6500);
+  "Verify: the record must match the chain, and the file must match the record.", "2 · Verify", 5500);
 await step("Change amount to EUR 15,000", "Verify modified contract",
   "Someone changes the payment to EUR 15,000. One clause, a completely different fingerprint.", "3 · Change", 5000, "Fingerprint comparison");
 await step("Verify modified contract", "Simulate insider edit",
-  "The changed contract no longer matches what was registered.", "4 · Verify", 6500);
+  "The changed contract no longer matches what was registered.", "4 · Verify", 5500);
 await step("Simulate insider edit", "Verify after insider edit",
   "Simulation: an insider rewrites the registry's stored record, and its checksum, to claim the EUR 15,000 version.", "5 · Insider", 5500, "The Registry is currently altered");
 await step("Verify after insider edit", "Restore original record",
-  "The registry looks consistent, but the blockchain still holds the original checksum. The proof fails.", "6 · Verify", 8000);
+  "The registry looks consistent, but the blockchain still holds the original checksum. The proof fails.", "6 · Verify", 7000);
 await step("Restore original record", "Verify original after restore",
   "The trusted record is written back.", "7 · Restore", 3000);
 await step("Verify original after restore", null,
@@ -163,15 +163,15 @@ await step("Verify original after restore", null,
 const asset = (await api("GET", `/api/assets?q=${encodeURIComponent(NAME)}`))[0];
 await goto(`/assets/${asset.id}`);
 await caption("The record: its fingerprint, its smart contract on the chain, and the registry checksum.");
-await sleep(4000);
+await sleep(3500);
 await show(page.getByText("Verification history").first());
 await caption("Every check is kept with an explicit outcome. No “verified” without a proof.");
-await sleep(4500);
+await sleep(4000);
 
 await card(
   "A match proves: unchanged since registration.",
   ["Not that the file was correct or safe when registered.", "github.com/Bleri123/sentinelproof"],
-  5500,
+  4500,
 );
 
 // ---- save
