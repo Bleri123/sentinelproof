@@ -106,6 +106,13 @@ export interface ActivityEvent {
 
 export interface Health {
   registry: { ok: boolean; url: string; message?: string };
-  chain: { ok: boolean; chainId?: number; blockNumber?: number; message?: string };
+  chain: {
+    ok: boolean;
+    name?: string;
+    chainId?: number;
+    expectedChainId?: number;
+    blockNumber?: number;
+    message?: string;
+  };
   queueDepth: number;
 }

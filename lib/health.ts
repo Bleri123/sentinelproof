@@ -1,6 +1,6 @@
 // Registry and chain status. Used by GET /api/health and the overview page.
 import "server-only";
-import { CHAIN_ID, provider, withTimeout } from "./chain";
+import { CHAIN_ID, NETWORK_NAME, provider, withTimeout } from "./chain";
 import { queueDepth } from "./registry";
 import type { Health } from "./types";
 
@@ -19,10 +19,22 @@ export async function getHealth(): Promise<Health> {
       .then(([id, blockNumber]) => {
         const chainId = Number(id);
         return chainId === CHAIN_ID
-          ? { ok: true, chainId, blockNumber }
-          : { ok: false, chainId, blockNumber, message: `Expected chain ${CHAIN_ID}, got ${chainId}` };
+          ? { ok: true, name: NETWORK_NAME, chainId, expectedChainId: CHAIN_ID, blockNumber }
+          : {
+              ok: false,
+              name: NETWORK_NAME,
+              chainId,
+              expectedChainId: CHAIN_ID,
+              blockNumber,
+              message: `Expected chain ${CHAIN_ID}, got ${chainId}`,
+            };
       })
-      .catch((e: Error) => ({ ok: false, message: e.message })),
+      .catch((e: Error) => ({
+        ok: false,
+        name: NETWORK_NAME,
+        expectedChainId: CHAIN_ID,
+        message: e.message,
+      })),
   ]);
   return { registry: { url: REGISTRY_URL, ...registry }, chain, queueDepth: queueDepth() };
 }
