@@ -1,39 +1,30 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import {
-  Activity,
   ArrowRight,
   Box,
   CheckCircle2,
   Clock3,
-  FileCheck2,
+  FlaskConical,
   Plus,
   SearchCheck,
   ShieldAlert,
-  TriangleAlert,
 } from "lucide-react";
 import { PageHeader } from "@/app/components/ui/page-header";
 import { StatusBadge } from "@/app/components/ui/status-badge";
 import { HashDisplay } from "@/app/components/ui/hash-display";
-import { MOCK_ACTIVITY, MOCK_ASSETS } from "@/lib/mock-ui";
-
-const SUMMARY = [
-  { label: "Registered assets", value: "12", detail: "Across 5 categories", icon: Box, tone: "text-emerald-300", background: "bg-emerald-400/[0.08]" },
-  { label: "Verified", value: "34", detail: "Successful checks", icon: CheckCircle2, tone: "text-emerald-300", background: "bg-emerald-400/[0.08]" },
-  { label: "Mismatches", value: "3", detail: "Files changed", icon: ShieldAlert, tone: "text-rose-300", background: "bg-rose-400/[0.08]" },
-  { label: "Pending", value: "1", detail: "Registration queue", icon: Clock3, tone: "text-amber-300", background: "bg-amber-400/[0.08]" },
-];
+import { EmptyState, LoadingState } from "@/app/components/ui/states";
+import { VerificationChart } from "@/app/components/verification-chart";
+import { getHealth } from "@/lib/health";
+import { getOverview } from "@/lib/overview";
+import type { Health } from "@/lib/types";
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 }
 
-function activityIcon(type: (typeof MOCK_ACTIVITY)[number]["type"]) {
-  if (type === "verification") return <CheckCircle2 className="size-4 text-emerald-300" />;
-  if (type === "mismatch") return <ShieldAlert className="size-4 text-rose-300" />;
-  if (type === "failure") return <TriangleAlert className="size-4 text-rose-300" />;
-  if (type === "version") return <Activity className="size-4 text-blue-300" />;
-  return <FileCheck2 className="size-4 text-slate-400" />;
-}
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 export default function Home() {
   return (
@@ -44,6 +35,10 @@ export default function Home() {
         description="Monitor registered assets, verification results, and Registry anchor health."
         actions={
           <>
+            <Link href="/demo" className="focus-ring inline-flex h-10 items-center gap-2 rounded-md border border-white/[0.08] bg-white/[0.035] px-3.5 text-sm font-medium text-slate-200 transition hover:bg-white/[0.07]">
+              <FlaskConical className="size-4" />
+              Run demo
+            </Link>
             <Link href="/verify" className="focus-ring inline-flex h-10 items-center gap-2 rounded-md border border-white/[0.08] bg-white/[0.035] px-3.5 text-sm font-medium text-slate-200 transition hover:bg-white/[0.07]">
               <SearchCheck className="size-4" />
               Verify file
@@ -55,9 +50,60 @@ export default function Home() {
           </>
         }
       />
+      <Suspense fallback={<LoadingState label="Loading overview" />}>
+        <OverviewContent />
+      </Suspense>
+    </>
+  );
+}
 
+// Reads the database and the registry/chain status at request time (never prerendered).
+async function OverviewContent() {
+  await connection();
+  const [overview, health] = await Promise.all([getOverview(), getHealth()]);
+  const { assets, verifications, perDay, recentAssets, recentVerifications } = overview;
+  const outcomes = verifications.byOutcome;
+  const alerts = outcomes.mismatch + outcomes.proof_failed;
+
+  const summary = [
+    {
+      label: "Registered assets",
+      value: assets.registered,
+      detail: `Across ${plural(assets.categories, "category", "categories")}`,
+      icon: Box,
+      tone: "text-emerald-300",
+      background: "bg-emerald-400/[0.08]",
+    },
+    {
+      label: "Verified",
+      value: outcomes.verified,
+      detail: `Of ${plural(verifications.total, "check")}`,
+      icon: CheckCircle2,
+      tone: "text-emerald-300",
+      background: "bg-emerald-400/[0.08]",
+    },
+    {
+      label: "Integrity alerts",
+      value: alerts,
+      detail: `${plural(outcomes.mismatch, "changed file")} · ${plural(outcomes.proof_failed, "proof failure")}`,
+      icon: ShieldAlert,
+      tone: "text-rose-300",
+      background: "bg-rose-400/[0.08]",
+    },
+    {
+      label: "Pending",
+      value: assets.pending, // waiting registrations (the status card shows the whole queue)
+      detail: `${plural(assets.failed, "failed registration")}`,
+      icon: Clock3,
+      tone: "text-amber-300",
+      background: "bg-amber-400/[0.08]",
+    },
+  ];
+
+  return (
+    <>
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Integrity summary">
-        {SUMMARY.map((item) => {
+        {summary.map((item) => {
           const Icon = item.icon;
           return (
             <div key={item.label} className="surface-card rounded-xl p-4">
@@ -78,66 +124,131 @@ export default function Home() {
 
       <section className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(320px,.75fr)]">
         <div className="surface-card min-w-0 rounded-xl">
-          <div className="flex h-14 items-center justify-between border-b border-white/[0.055] px-5">
-            <div>
-              <h2 className="text-sm font-semibold text-slate-200">Recent assets</h2>
-              <p className="mt-0.5 text-[11px] text-slate-600">Latest registered integrity records</p>
-            </div>
-            <Link href="/assets" className="focus-ring inline-flex items-center gap-1 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200">
-              View all <ArrowRight className="size-3.5" />
-            </Link>
-          </div>
-          <div className="divide-y divide-white/[0.045]">
-            {MOCK_ASSETS.map((asset) => (
-              <Link
-                key={asset.id}
-                href={`/assets/${asset.id}`}
-                className="focus-ring group grid gap-3 px-5 py-4 transition hover:bg-white/[0.018] sm:grid-cols-[minmax(170px,1fr)_auto] sm:items-center"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="truncate text-sm font-medium text-slate-200 group-hover:text-white">{asset.name}</span>
-                    <StatusBadge status={asset.status} />
-                  </div>
-                  <div className="mt-2">
-                    <HashDisplay value={asset.versions[0]?.fileHash} size="sm" />
-                  </div>
-                </div>
-                <div className="flex items-center justify-between gap-4 sm:block sm:text-right">
-                  <div className="text-xs text-slate-400">Version {asset.currentVersion}</div>
-                  {asset.lastVerification ? <div className="mt-1.5"><StatusBadge status={asset.lastVerification.outcome} /></div> : null}
-                </div>
-              </Link>
-            ))}
+          <CardHeader title="Verifications per day" subtitle="Last 14 days, by outcome" />
+          <div className="px-3 py-4">
+            <VerificationChart data={perDay} />
           </div>
         </div>
+        <ServiceStatus health={health} />
+      </section>
 
-        <div className="surface-card rounded-xl">
-          <div className="flex h-14 items-center justify-between border-b border-white/[0.055] px-5">
-            <div>
-              <h2 className="text-sm font-semibold text-slate-200">Recent activity</h2>
-              <p className="mt-0.5 text-[11px] text-slate-600">Workspace event stream</p>
+      <section className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(320px,.75fr)]">
+        <div className="surface-card min-w-0 rounded-xl">
+          <CardHeader title="Recent assets" subtitle="Latest integrity records" href="/assets" linkLabel="View all" />
+          {recentAssets.length === 0 ? (
+            <div className="p-5">
+              <EmptyState title="No assets yet" description="Register a file to create its first integrity record." />
             </div>
-            <Link href="/activity" className="focus-ring rounded-md text-xs font-medium text-slate-500 hover:text-slate-300">All events</Link>
-          </div>
-          <div className="divide-y divide-white/[0.045]">
-            {MOCK_ACTIVITY.slice(0, 4).map((event) => (
-              <div key={event.id} className="flex gap-3 px-5 py-3.5">
-                <div className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-md border border-white/[0.06] bg-white/[0.025]">
-                  {activityIcon(event.type)}
+          ) : (
+            <div className="divide-y divide-white/[0.045]">
+              {recentAssets.map((asset) => {
+                const latest = asset.versions.at(-1);
+                return (
+                  <Link
+                    key={asset.id}
+                    href={`/assets/${asset.id}`}
+                    className="focus-ring group grid gap-3 px-5 py-4 transition hover:bg-white/[0.018] sm:grid-cols-[minmax(170px,1fr)_auto] sm:items-center"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="truncate text-sm font-medium text-slate-200 group-hover:text-white">{asset.name}</span>
+                        <StatusBadge status={asset.status} />
+                      </div>
+                      {latest ? (
+                        <div className="mt-2">
+                          <HashDisplay value={latest.fileHash} size="sm" />
+                        </div>
+                      ) : null}
+                    </div>
+                    <div className="flex items-center justify-between gap-4 sm:block sm:text-right">
+                      <div className="text-xs text-slate-400">
+                        {asset.currentVersion > 0 ? `Version ${asset.currentVersion}` : "Not anchored yet"}
+                      </div>
+                      {asset.lastVerification ? (
+                        <div className="mt-1.5">
+                          <StatusBadge status={asset.lastVerification.outcome} />
+                        </div>
+                      ) : null}
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="surface-card min-w-0 rounded-xl">
+          <CardHeader title="Recent verifications" subtitle="Latest checks, newest first" href="/activity" linkLabel="All events" />
+          {recentVerifications.length === 0 ? (
+            <div className="p-5">
+              <EmptyState title="No checks yet" description="Verify a file to see its result here." />
+            </div>
+          ) : (
+            <div className="divide-y divide-white/[0.045]">
+              {recentVerifications.map((v) => (
+                <div key={v.id} className="px-5 py-3.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="truncate text-xs font-medium text-slate-300">{v.assetName ?? "Fingerprint lookup"}</span>
+                    <StatusBadge status={v.outcome} />
+                  </div>
+                  <div className="mt-1.5 flex justify-between gap-3 text-[11px] text-slate-600">
+                    <span className="truncate">{v.message}</span>
+                    <time className="shrink-0" dateTime={v.at}>{formatDate(v.at)}</time>
+                  </div>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-xs font-medium text-slate-300">{event.title}</div>
-                  {event.detail ? <div className="mt-1 truncate text-[11px] text-slate-600">{event.detail}</div> : null}
-                </div>
-                <time className="shrink-0 text-[10px] text-slate-600" dateTime={event.at}>
-                  {formatDate(event.at).split(",")[1]?.trim() ?? ""}
-                </time>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
     </>
+  );
+}
+
+function CardHeader({ title, subtitle, href, linkLabel }: { title: string; subtitle: string; href?: string; linkLabel?: string }) {
+  return (
+    <div className="flex h-14 items-center justify-between border-b border-white/[0.055] px-5">
+      <div>
+        <h2 className="text-sm font-semibold text-slate-200">{title}</h2>
+        <p className="mt-0.5 text-[11px] text-slate-600">{subtitle}</p>
+      </div>
+      {href ? (
+        <Link href={href} className="focus-ring inline-flex items-center gap-1 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200">
+          {linkLabel} <ArrowRight className="size-3.5" />
+        </Link>
+      ) : null}
+    </div>
+  );
+}
+
+function ServiceStatus({ health }: { health: Health }) {
+  const rows = [
+    { label: "Compellio Registry", ok: health.registry.ok, value: health.registry.ok ? "Reachable" : health.registry.message ?? "Unreachable" },
+    {
+      label: "Blockchain",
+      ok: health.chain.ok,
+      value: health.chain.ok ? `Chain ${health.chain.chainId} · block ${health.chain.blockNumber}` : health.chain.message ?? "Unreachable",
+    },
+    { label: "Registration queue", ok: true, value: health.queueDepth === 0 ? "Idle" : `${health.queueDepth} waiting` },
+  ];
+  return (
+    <div className="surface-card rounded-xl">
+      <CardHeader title="Service status" subtitle="Checked when this page loaded" />
+      <dl className="divide-y divide-white/[0.045]">
+        {rows.map((r) => (
+          <div key={r.label} className="flex items-center justify-between gap-3 px-5 py-3.5">
+            <dt className="text-xs text-slate-400">{r.label}</dt>
+            <dd className="flex items-center gap-2 text-right text-xs text-slate-300">
+              <span className={`size-1.5 rounded-full ${r.ok ? "bg-emerald-400" : "bg-rose-400"}`} aria-hidden />
+              <span className="truncate">{r.value}</span>
+              <span className="sr-only">{r.ok ? "(ok)" : "(problem)"}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="border-t border-white/[0.055] px-5 py-3 text-[11px] leading-relaxed text-slate-600">
+        If the registry or chain is down, verification answers “registry unavailable”, never “verified”.
+      </p>
+    </div>
   );
 }
