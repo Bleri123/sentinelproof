@@ -31,7 +31,9 @@ The browser computes `fileHash` with Web Crypto. The file itself is never sent.
 Body: `{ "fileName"?, "fileSize", "fileHash" }`. Returns `202` `Asset`, same polling.
 - `409` if the asset is not registered yet, or a new version is already queued.
 - `404` if the asset does not exist.
-- While queued, the latest version is still the old one; poll until `currentVersion` increases.
+- `Asset.updating` is `true` while the Registry PUT is queued or running. Poll `GET /api/assets/:id` until `currentVersion` increases or `updating` becomes `false`.
+- On failure, `Asset.versionError` contains the error message and `updating` is `false`; on success `versionError` is cleared.
+- While queued, the latest version is still the old one; do not treat the `202` response as the new version being registered.
 
 ## Verification
 

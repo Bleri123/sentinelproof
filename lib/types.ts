@@ -50,6 +50,8 @@ export interface Asset {
   description?: string;
   status: RegistrationStatus;
   error?: string; // when status = failed
+  updating: boolean;
+  versionError?: string;
   tarId?: string; // urn:tar:eip155.31337:0x...
   contractAddress?: string;
   network: { chainId: number; name: string }; // { 31337, "Local Anvil" }

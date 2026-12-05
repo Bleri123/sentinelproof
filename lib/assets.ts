@@ -74,6 +74,8 @@ export function toAsset(a: AssetRow): Asset {
     description: a.description ?? undefined,
     status: a.status as Asset["status"],
     error: a.error ?? undefined,
+    updating: a.updating,
+    versionError: a.versionError ?? undefined,
     tarId: a.tarId ?? undefined,
     contractAddress: a.contractAddress ?? undefined,
     network: { chainId: a.chainId, name: NETWORK_NAME },
@@ -203,7 +205,7 @@ export async function markUpdating(assetId: string): Promise<Asset> {
   // Atomic claim: only one request can flip updating false -> true.
   const claimed = await db.asset.updateMany({
     where: { id: assetId, status: "registered", tarId: { not: null }, updating: false },
-    data: { updating: true },
+    data: { updating: true, versionError: null },
   });
   if (claimed.count === 0) {
     const asset = await db.asset.findUnique({ where: { id: assetId } });
@@ -224,7 +226,10 @@ export async function runVersionUpdate(assetId: string, file: FileInfo): Promise
     const res = await registry.update(asset.tarId!, record);
     assertChecksumMatches(record, res.checksum);
     await db.$transaction([
-      db.asset.update({ where: { id: assetId }, data: { updating: false, currentVersion: res.version } }),
+      db.asset.update({
+        where: { id: assetId },
+        data: { updating: false, versionError: null, currentVersion: res.version },
+      }),
       db.assetVersion.create({
         data: {
           assetId,
@@ -241,7 +246,7 @@ export async function runVersionUpdate(assetId: string, file: FileInfo): Promise
     await logEvent("version", "New version registered", `${asset.name} is now version ${res.version}`, assetId);
   } catch (e) {
     const message = (e as Error).message;
-    await db.asset.update({ where: { id: assetId }, data: { updating: false } });
+    await db.asset.update({ where: { id: assetId }, data: { updating: false, versionError: message } });
     await logEvent("failure", "Version update failed", `${asset.name}: ${message}`, assetId);
   }
 }
