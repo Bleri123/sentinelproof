@@ -1,0 +1,10 @@
+{"seq":1,"ts":"2026-12-05T08:02:11Z","actor":"j.krasniqi","action":"auth.login","result":"success","ip":"10.0.4.21"}
+{"seq":2,"ts":"2026-12-05T08:05:43Z","actor":"a.berisha","action":"auth.login","result":"failure","ip":"10.0.4.37"}
+{"seq":3,"ts":"2026-12-05T08:05:59Z","actor":"a.berisha","action":"auth.login","result":"success","ip":"10.0.4.37"}
+{"seq":4,"ts":"2026-12-05T08:14:20Z","actor":"admin.g.hoxha","action":"role.grant","target":"user:e.morina role:db-reader","result":"success"}
+{"seq":5,"ts":"2026-12-05T08:21:07Z","actor":"svc-backup","action":"file.modify","target":"/etc/backup/schedule.yaml","result":"success"}
+{"seq":6,"ts":"2026-12-05T08:33:48Z","actor":"admin.g.hoxha","action":"policy.update","target":"mfa.required=true group:finance","result":"success"}
+{"seq":7,"ts":"2026-12-05T08:41:02Z","actor":"unknown","action":"auth.login","result":"failure","count":5,"ip":"203.0.113.7"}
+{"seq":8,"ts":"2026-12-05T08:47:15Z","actor":"system","action":"security.alert","target":"brute-force threshold exceeded account:a.berisha","result":"raised"}
+{"seq":9,"ts":"2026-12-05T08:52:30Z","actor":"e.morina","action":"file.read","target":"/finance/payroll-2026-11.csv","result":"success"}
+{"seq":10,"ts":"2026-12-05T08:58:02Z","actor":"admin.g.hoxha","action":"role.revoke","target":"user:e.morina role:db-reader","result":"success"}

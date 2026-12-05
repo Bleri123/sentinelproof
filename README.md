@@ -32,6 +32,23 @@ npm run dev                   # app on http://localhost:3000
 - Block explorer: http://localhost:5100
 - Day 1 spike (talks to the real registry and chain): `npm run spike`
 - API health check: http://localhost:3000/api/health
+
+### Demo data
+
+With the app running, `npm run seed` registers five sample records through our own API, so each one is a real TAR on the local chain (about 30 seconds). It is safe to run twice: records that already exist are skipped.
+
+The files are in [samples/](samples/). They are fictional and every record name ends in "(sample)". Drag them into the verify screen:
+
+| File | Expected result |
+|---|---|
+| `service-agreement-SA-2026-118.txt` | Verified |
+| `service-agreement-SA-2026-118-TAMPERED.txt` | Mismatch: the amount was changed from EUR 5,000.00 to EUR 15,000.00 |
+| `iam-audit-log-2026-12-05.jsonl` | Verified |
+| `iam-audit-log-2026-12-05-TAMPERED.jsonl` | Mismatch: entry 4 was deleted |
+| `infosec-policy-v1.txt` / `infosec-policy-v2.txt` | Matches version 1 / version 2 of the policy record |
+| `q3-2026-financial-summary.csv`, `northwind-agent-3.2.0-release-manifest.json` | Verified |
+
+Sample files are stored as binary in git (`.gitattributes`), so line endings never change their hash.
 - Browse the database: `npm run db:studio`
 
 ## Architecture
@@ -57,6 +74,8 @@ lib/db.ts            Prisma client
 lib/chain.ts         read-only chain access (ethers.js)
 prisma/              database schema and migrations
 scripts/spike.mjs    day 1 integration spike
+scripts/seed.mjs     demo data through our own API (npm run seed)
+samples/             fictional sample files, originals and tampered copies
 docs/                spike results, API contract
 docker-compose.yml   registry, chain, explorer
 ```

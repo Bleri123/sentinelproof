@@ -1,0 +1,10 @@
+{
+  "note": "SAMPLE RELEASE - fictional product, for the SentinelProof demo only",
+  "product": "Northwind Agent",
+  "version": "3.2.0",
+  "released": "2026-12-01",
+  "artifacts": [
+    { "file": "northwind-agent-3.2.0-win-x64.msi", "sha256": "4b1e9f6a0c2d8e7f3a5b9c1d6e2f8a4b7c3d9e1f5a2b6c8d4e0f7a3b9c5d1e6f" },
+    { "file": "northwind-agent-3.2.0-linux-amd64.tar.gz", "sha256": "9d2c7e1b5f8a3c6d0e4b7a1f9c2d5e8b3a6f0c4d7e1a9b2c5f8d3e6a0b4c7d1e" }
+  ]
+}

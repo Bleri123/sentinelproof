@@ -13,7 +13,8 @@
     "postinstall": "prisma generate",
     "spike": "node scripts/spike.mjs",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "seed": "node scripts/seed.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

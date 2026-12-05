@@ -1,0 +1,8 @@
+SAMPLE POLICY - fictional organisation, for the SentinelProof demo only
+
+INFORMATION SECURITY POLICY  Version 1
+
+1. Multi-factor authentication is required for all administrator accounts.
+2. Passwords are at least 12 characters long.
+3. Access rights are reviewed every 6 months.
+4. Security incidents are reported to the security team within 24 hours.
