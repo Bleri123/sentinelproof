@@ -6,6 +6,10 @@
 #   Blockchain RPC http://localhost:8545              (Anvil, chain id 31337)
 #   Explorer       http://localhost:5100              (Otterscan)
 #   Database       postgresql://localhost:5433        (PostgreSQL, local dev credentials only)
+#   App            http://localhost:3000              (only with --profile app)
+#
+# Development:  docker compose up -d                       (services only; run the app with npm run dev)
+# Everything:   docker compose --profile app up -d --build (also builds and starts the app)
 name: sentinelproof
 
 services:
@@ -63,6 +67,27 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  app:
+    # The SentinelProof web app. Behind a profile so `npm run dev` can use port 3000 during development.
+    # Start the whole stack:  docker compose --profile app up -d --build
+    profiles: ["app"]
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      registry-api:
+        condition: service_started
+      ethereum:
+        condition: service_started
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://sentinel:sentinel-local-dev@postgres:5432/sentinelproof
+      REGISTRY_URL: http://registry-api:8080
+      RPC_URL: http://ethereum:8545
+      CHAIN_ID: "31337"
+      DEMO_MODE: "true"
 
 volumes:
   registry-data:
