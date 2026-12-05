@@ -33,7 +33,7 @@ The contract is the fixed sample on the guided **Tamper demo** screen (`/demo`, 
 4. Upload as **unlisted** (YouTube) or share from Drive; open the link in a private window before putting it in the report and the form.
 
 ## Depends on
-- #11 (independent proof module): without it, every verification ends in “error”, so Verified / Mismatch / Proof failed can't be shown.
+- #11 (independent proof module): done.
 - #9 (guided tamper demo screen): done; the recorder clicks through it.
 
 The recorder lists the outcome of each verification at the end and prints **DRAFT** if any of them is "error". Do not upload a draft.

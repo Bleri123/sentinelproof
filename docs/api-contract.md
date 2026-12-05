@@ -1,6 +1,6 @@
 # API contract (v1, 5 Dec 2026)
 
-> **Status:** all routes below are implemented (PR for #1 and #2), except the proof itself: `/api/verify` and `/api/proof` return `outcome: "error"` until `lib/proof.ts` lands (#11). That is deliberate: fail closed.
+> **Status:** all routes below are implemented, including the independent proof (`lib/proof.ts`, #11). `npm run e2e` checks every outcome against the real registry and chain.
 
 Our own backend routes (Next.js Route Handlers under `app/api/`). The browser only talks to these, **never** to the Compellio Registry directly.
 Types live in [`lib/types.ts`](../lib/types.ts). Build screens against them with mock data until the real routes land; swap the mocks for `fetch` calls on Wed 9 Dec.
