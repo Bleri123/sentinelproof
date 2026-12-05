@@ -197,6 +197,7 @@ export function DemoScreen() {
   const [storageWarning, setStorageWarning] = useState("");
   const pollController = useRef<AbortController | null>(null);
   const eventId = useRef(0);
+  const latestVerificationRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -251,6 +252,14 @@ export function DemoScreen() {
     window.addEventListener("beforeunload", warnBeforeLeaving);
     return () => window.removeEventListener("beforeunload", warnBeforeLeaving);
   }, [tamperedAsset]);
+
+  useEffect(() => {
+    if (!latestVerification) return;
+    latestVerificationRef.current?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      block: "nearest",
+    });
+  }, [latestVerification]);
 
   function addEvent(title: string, detail: string, tone: TimelineTone) {
     const event = { id: ++eventId.current, at: new Date().toISOString(), title, detail, tone };
@@ -776,6 +785,7 @@ export function DemoScreen() {
 
           {latestVerification ? (
             <section
+              ref={latestVerificationRef}
               className={`surface-card overflow-hidden rounded-xl border ${latestVerification.result.outcome === "verified" ? "border-emerald-400/20" : latestVerification.result.outcome === "pending" || latestVerification.result.outcome === "registry_unavailable" ? "border-amber-300/20" : "border-rose-400/20"}`}
               role={latestVerification.result.outcome === "verified" ? "status" : "alert"}
               aria-live={latestVerification.result.outcome === "verified" ? "polite" : "assertive"}

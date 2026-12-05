@@ -45,8 +45,21 @@ function Brand({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+function SidebarContent({
+  onNavigate,
+  health,
+  checking,
+}: {
+  onNavigate?: () => void;
+  health: Health | null;
+  checking: boolean;
+}) {
   const pathname = usePathname();
+  const chainStatus = checking || !health
+    ? "Checking..."
+    : health.chain.ok
+      ? `${health.chain.name ?? "Anvil"} · ${health.chain.chainId ?? health.chain.expectedChainId ?? 31337}`
+      : "Chain unavailable";
   return (
     <div className="flex h-full flex-col">
       <div className="flex h-[72px] items-center border-b border-white/[0.055] px-5">
@@ -85,8 +98,11 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             Local network
           </div>
           <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500">
-            <span>Anvil · 31337</span>
-            <span className="size-1.5 rounded-full bg-emerald-400" aria-label="Local network reachable" />
+            <span>{chainStatus}</span>
+            <span
+              className={`size-1.5 rounded-full ${checking || !health ? "bg-slate-500" : health.chain.ok ? "bg-emerald-400" : "bg-amber-400"}`}
+              aria-label={checking || !health ? "Checking chain status" : health.chain.ok ? "Local network reachable" : "Chain unavailable"}
+            />
           </div>
         </div>
       </div>
@@ -94,54 +110,42 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function TopBar({ onMenu }: { onMenu: () => void }) {
+function TopBar({
+  onMenu,
+  onCheckHealth,
+  health,
+  checking,
+}: {
+  onMenu: () => void;
+  onCheckHealth: () => void;
+  health: Health | null;
+  checking: boolean;
+}) {
   const pathname = usePathname();
-  const [health, setHealth] = useState<Health | null>(null);
-  const [checking, setChecking] = useState(true);
-
-  async function checkHealth() {
-    setChecking(true);
-    try {
-      const response = await fetch("/api/health", { cache: "no-store" });
-      setHealth(await response.json());
-    } catch {
-      setHealth({
-        registry: { ok: false, url: "http://localhost:8080", message: "Registry unavailable" },
-        chain: { ok: false, message: "Chain unavailable" },
-        queueDepth: 0,
-      });
-    } finally {
-      setChecking(false);
-    }
-  }
-
-  useEffect(() => {
-    let cancelled = false;
-    async function loadInitialHealth() {
-      try {
-        const response = await fetch("/api/health", { cache: "no-store" });
-        if (!cancelled) setHealth(await response.json());
-      } catch {
-        if (!cancelled) {
-          setHealth({
-            registry: { ok: false, url: "http://localhost:8080", message: "Registry unavailable" },
-            chain: { ok: false, message: "Chain unavailable" },
-            queueDepth: 0,
-          });
-        }
-      } finally {
-        if (!cancelled) setChecking(false);
-      }
-    }
-    void loadInitialHealth();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   const active = NAV_ITEMS.find((item) => item.href === "/" ? pathname === "/" : pathname.startsWith(item.href));
   const registryOk = health?.registry.ok;
   const chainOk = health?.chain.ok;
+  const statusLabel = checking
+    ? "Checking services"
+    : registryOk && chainOk
+      ? "All systems operational"
+      : !registryOk && !chainOk
+        ? "Registry and chain unavailable"
+        : !registryOk
+          ? "Registry unavailable"
+          : "Chain unavailable";
+  const compactStatusLabel = checking
+    ? "Checking..."
+    : registryOk && chainOk
+      ? "Operational"
+      : !registryOk && !chainOk
+        ? "Both unavailable"
+        : !registryOk
+          ? "Registry down"
+          : "Chain down";
+  const statusDescription = health
+    ? `Registry ${registryOk ? "available" : "unavailable"}; chain ${chainOk ? "connected" : "unavailable"}.`
+    : "Checking registry and chain status.";
 
   return (
     <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-white/[0.055] bg-[#080b10]/90 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
@@ -156,9 +160,10 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
       </div>
       <button
         type="button"
-        onClick={checkHealth}
+        onClick={onCheckHealth}
         className="focus-ring flex h-10 items-center gap-2.5 rounded-md border border-white/[0.065] bg-white/[0.025] px-2.5 transition hover:bg-white/[0.045] sm:px-3"
-        title="Check registry and chain status"
+        title={`${statusDescription} Select to check again.`}
+        aria-label={`Service status: ${statusDescription} Select to check again.`}
       >
         <span className="relative flex size-2">
           {!checking ? (
@@ -170,9 +175,12 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
             <span className="relative inline-flex size-2 animate-pulse rounded-full bg-slate-500" />
           )}
         </span>
+        <span className="max-w-[6rem] truncate text-[10px] font-medium text-slate-300 sm:hidden">
+          {compactStatusLabel}
+        </span>
         <div className="hidden text-left sm:block">
           <div className="text-xs font-medium text-slate-300">
-            {checking ? "Checking services" : registryOk && chainOk ? "All systems operational" : "Degraded services"}
+            {statusLabel}
           </div>
           <div className="mt-0.5 text-[10px] text-slate-600">
             {health ? `${health.queueDepth} queued` : "Registry status"}
@@ -184,13 +192,46 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
   );
 }
 
+async function requestHealth(): Promise<Health> {
+  try {
+    const response = await fetch("/api/health", { cache: "no-store" });
+    return await response.json();
+  } catch {
+    return {
+      registry: { ok: false, url: "http://localhost:8080", message: "Registry unavailable" },
+      chain: { ok: false, message: "Chain unavailable" },
+      queueDepth: 0,
+    };
+  }
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [health, setHealth] = useState<Health | null>(null);
+  const [checking, setChecking] = useState(true);
+
+  async function checkHealth() {
+    setChecking(true);
+    setHealth(await requestHealth());
+    setChecking(false);
+  }
+
+  useEffect(() => {
+    let active = true;
+    void requestHealth().then((nextHealth) => {
+      if (!active) return;
+      setHealth(nextHealth);
+      setChecking(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-[#080b10]">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[232px] border-r border-white/[0.055] bg-[#0d1117] lg:block">
-        <SidebarContent />
+        <SidebarContent health={health} checking={checking} />
       </aside>
       {mobileOpen ? (
         <div className="fixed inset-0 z-50 lg:hidden">
@@ -199,12 +240,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button type="button" onClick={() => setMobileOpen(false)} className="focus-ring absolute right-3 top-4 z-10 grid size-8 place-items-center rounded-md text-slate-500 hover:bg-white/[0.05] hover:text-slate-200" aria-label="Close navigation">
               <X className="size-4" />
             </button>
-            <SidebarContent onNavigate={() => setMobileOpen(false)} />
+            <SidebarContent onNavigate={() => setMobileOpen(false)} health={health} checking={checking} />
           </aside>
         </div>
       ) : null}
       <div className="lg:pl-[232px]">
-        <TopBar onMenu={() => setMobileOpen(true)} />
+        <TopBar onMenu={() => setMobileOpen(true)} onCheckHealth={checkHealth} health={health} checking={checking} />
         <main className="relative min-h-[calc(100vh-72px)]">
           <div className="noise-grid pointer-events-none absolute inset-0 -z-0 h-80" />
           <div className="relative z-10 mx-auto w-full max-w-[1480px] px-4 py-7 sm:px-6 sm:py-8 lg:px-8">{children}</div>

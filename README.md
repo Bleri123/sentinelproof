@@ -27,6 +27,7 @@ docker compose --profile app up -d --build
 ```
 
 Then open http://localhost:3000 (health check: http://localhost:3000/api/health). Database migrations run automatically.
+Compose prepares `.data/registry` with shared ownership for the Registry and app containers so the demo-only insider simulation can update stored records without running the app as root.
 Stop with `docker compose --profile app down`; add `-v` to also delete the data.
 
 > **Upgrading from before 6 Dec 2026:** the registry now stores its records in `.data/registry` (a project folder) instead of a Docker volume, so the insider demo can reach them. Copy your old records once, before `docker compose up -d`:

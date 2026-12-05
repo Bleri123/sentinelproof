@@ -13,10 +13,24 @@
 name: sentinelproof
 
 services:
+  # The app and Registry share this folder for the demo-only insider simulation.
+  # Match the Registry UID to the app's `node` user so both can safely update records.
+  registry-data-init:
+    image: busybox:1.37
+    user: "0:0"
+    command: ["sh", "-c", "mkdir -p /data && chown -R 1000:1000 /data"]
+    volumes:
+      - ./.data/registry:/data
+
   registry-api:
     # Pinned: v0.0.8+ fixes the duplicate 0x prefix on PUT (BlockJump #announcements, 2 Dec 2026)
     image: ghcr.io/compellio/dcap-web:v0.0.9
-    depends_on: [ethereum]
+    user: "1000:1000"
+    depends_on:
+      ethereum:
+        condition: service_started
+      registry-data-init:
+        condition: service_completed_successfully
     ports:
       - "8080:8080"
     environment:
