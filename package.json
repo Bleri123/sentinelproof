@@ -15,6 +15,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "seed": "node scripts/seed.mjs",
+    "e2e": "node scripts/e2e.mjs",
     "video": "node scripts/record-demo.mjs"
   },
   "dependencies": {
