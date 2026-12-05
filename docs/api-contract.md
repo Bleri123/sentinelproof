@@ -85,3 +85,5 @@ Returns `{ assetId, tarId, version, registryChecksum, originalChecksum, simulati
 `{ "assetId": "ast_…" }`. Writes the registered record back from our database (checked against its registered checksum first). Same response shape.
 
 Both routes return `404` unless `DEMO_MODE=true`, never touch the chain, and log a `Demo: …` activity event. The UI must label this step as a simulation.
+
+The guided demo hashes its fixed sample contract in the browser; it sends the fingerprint, file size, and asset metadata, never the contract text. Because the insider simulation changes persistent Registry storage, the page keeps the affected asset ID in the current tab's `sessionStorage` and exposes a restore action after a reload.

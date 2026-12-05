@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
-import { FuturePage } from "@/app/components/future-page";
+import { PageHeader } from "@/app/components/ui/page-header";
+import { DemoScreen } from "./demo-screen";
 
 export const metadata: Metadata = { title: "Tamper demo" };
 
-// Placeholder until the guided tamper demo (#9) lands.
 export default function DemoPage() {
   return (
-    <FuturePage
-      title="Tamper demo"
-      description="Register a contract, change one amount, and watch verification catch it, including an insider who edits the stored record."
-    />
+    <>
+      <PageHeader
+        eyebrow="Guided integrity simulation"
+        title="Tamper demo"
+        description="Register a sample agreement, change its payment amount, and see how SentinelProof responds to a modified file and a simulated insider edit."
+      />
+      <DemoScreen />
+    </>
   );
 }

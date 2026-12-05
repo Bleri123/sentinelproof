@@ -1,4 +1,14 @@
-export function HashDiff({ left, right }: { left: string; right: string }) {
+export function HashDiff({
+  left,
+  right,
+  leftLabel = "Local file",
+  rightLabel = "Registered record",
+}: {
+  left: string;
+  right: string;
+  leftLabel?: string;
+  rightLabel?: string;
+}) {
   const length = Math.max(left.length, right.length);
   const leftChars = Array.from({ length }, (_, i) => left[i] ?? "");
   const rightChars = Array.from({ length }, (_, i) => right[i] ?? "");
@@ -18,11 +28,11 @@ export function HashDiff({ left, right }: { left: string; right: string }) {
   return (
     <div className="grid gap-3 rounded-lg border border-white/[0.06] bg-black/20 p-3">
       <div>
-        <div className="mb-1 text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">Local file</div>
+        <div className="mb-1 text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">{leftLabel}</div>
         {render(leftChars, right)}
       </div>
       <div>
-        <div className="mb-1 text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">Registered record</div>
+        <div className="mb-1 text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">{rightLabel}</div>
         {render(rightChars, left)}
       </div>
     </div>
