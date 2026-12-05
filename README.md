@@ -104,12 +104,14 @@ scripts/spike.mjs    day 1 integration spike
 scripts/seed.mjs     demo data through our own API (npm run seed)
 scripts/e2e.mjs      end-to-end check of every outcome (npm run e2e)
 samples/             fictional sample files, originals and tampered copies
-docs/                spike results, API contract
+docs/                spike results, API contract, threat model
 docker-compose.yml   registry, chain, explorer, database, app (profile "app")
 Dockerfile           production image of the app
 ```
 
 ## Security notes
+
+See [docs/threat-model.md](docs/threat-model.md): who could change a record, which check catches each attack, and what the PoC does not cover yet.
 
 - The private key in `docker-compose.yml` is Anvil's **publicly known development key**, for the local chain only.
 - No keys or secrets are ever sent to the browser.
