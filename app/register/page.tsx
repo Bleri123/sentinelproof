@@ -1,8 +1,18 @@
 import type { Metadata } from "next";
-import { FuturePage } from "@/app/components/future-page";
+import { PageHeader } from "@/app/components/ui/page-header";
+import { RegisterForm } from "./register-form";
 
 export const metadata: Metadata = { title: "Register asset" };
 
 export default function RegisterPage() {
-  return <FuturePage title="Register asset" description="Hash a file locally, prepare its integrity record, and anchor a new TAR." />;
+  return (
+    <>
+      <PageHeader
+        eyebrow="New integrity record"
+        title="Register an asset"
+        description="Create a tamper-evident fingerprint for a document or digital asset. The file stays on this device."
+      />
+      <RegisterForm />
+    </>
+  );
 }
