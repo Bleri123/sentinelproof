@@ -61,6 +61,9 @@ Record-only proof (no file). Returns `VerificationResult` with steps 2–5, outc
 ### `GET /api/activity?type=…`
 Returns `ActivityEvent[]`, newest first.
 
+### `GET /api/stats`
+Everything the overview shows, from the database: `assets` (total, registered, pending, failed, categories), `verifications` (total, `byOutcome` for all 7 outcomes), `perDay` (last 14 UTC days: verified, mismatch, proofFailed, other), `recentAssets`, `recentVerifications`, `recentActivity`. Shape: `Overview` in `lib/overview.ts`.
+
 ### `GET /api/health`
 Returns `Health`: registry reachable, chain id and block number, queue depth.
 
