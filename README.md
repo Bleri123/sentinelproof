@@ -29,6 +29,12 @@ docker compose --profile app up -d --build
 Then open http://localhost:3000 (health check: http://localhost:3000/api/health). Database migrations run automatically.
 Stop with `docker compose --profile app down`; add `-v` to also delete the data.
 
+> **Upgrading from before 6 Dec 2026:** the registry now stores its records in `.data/registry` (a project folder) instead of a Docker volume, so the insider demo can reach them. Copy your old records once, before `docker compose up -d`:
+> ```bash
+> docker compose cp registry-api:/data/. .data/registry/   # while the old container is still running
+> ```
+> Or start clean: `docker compose down -v`, then `npm run seed`. Also add `REGISTRY_DATA_DIR=./.data/registry` to your `.env` (see `.env.example`).
+
 ### For development
 
 Requirements: Docker Desktop, Node.js 20+.

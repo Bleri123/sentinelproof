@@ -67,4 +67,16 @@ Returns `Health`: registry reachable, chain id and block number, queue depth.
 ## Demo only (behind `DEMO_MODE=true`)
 
 ### `POST /api/demo/tamper-record`
-Simulates an insider who edits the stored off-chain record. **Our DB copy only, never the chain.** Used for the "proof failed" demo step. Disabled unless `DEMO_MODE=true`.
+```json
+{ "assetId": "ast_…", "fileHash": "<sha256 of the modified file>" }
+```
+Simulates an insider with access to the registry's **off-chain storage**: rewrites the stored record of the current version so it claims `fileHash`, **and** rewrites the registry's stored checksum to match. The registry therefore still looks consistent (step 3 passes), but the on-chain checksum (never touched) no longer matches, so verification ends in **`proof_failed`** (step 5).
+
+Why the registry copy and not our database: verification reads the record from the registry, so editing our own database would change nothing.
+
+Returns `{ assetId, tarId, version, registryChecksum, originalChecksum, simulation: true, message }`. `404` unknown asset, `409` not registered yet, `503` registry storage not reachable (`REGISTRY_DATA_DIR`).
+
+### `POST /api/demo/restore-record`
+`{ "assetId": "ast_…" }`. Writes the registered record back from our database (checked against its registered checksum first). Same response shape.
+
+Both routes return `404` unless `DEMO_MODE=true`, never touch the chain, and log a `Demo: …` activity event. The UI must label this step as a simulation.

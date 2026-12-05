@@ -28,7 +28,8 @@ services:
       DCAP__UriPrefix: http://localhost:8080/api/v1/TAR/
       ASPNETCORE_ENVIRONMENT: Development
     volumes:
-      - registry-data:/data
+      # A project folder (not a Docker volume) so the insider demo can reach the stored records.
+      - ./.data/registry:/data
 
   ethereum:
     # Local Ethereum chain for the PoC
@@ -88,8 +89,11 @@ services:
       RPC_URL: http://ethereum:8545
       CHAIN_ID: "31337"
       DEMO_MODE: "true"
+      # Insider demo only: the registry's storage, shared read-write with the app (see lib/demo.ts)
+      REGISTRY_DATA_DIR: /registry-data
+    volumes:
+      - ./.data/registry:/registry-data
 
 volumes:
-  registry-data:
   anvil-state:
   pg-data:
