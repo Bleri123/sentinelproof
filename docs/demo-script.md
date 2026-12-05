@@ -26,7 +26,7 @@ Files: `samples/service-agreement-SA-2026-118.txt` (original) and `samples/servi
 ## Before recording
 1. `docker compose up -d` and the app running (`npm run dev` or the docker `app` profile); `/api/health` shows `"ok":true` twice.
 2. `DEMO_MODE=true` (default in `.env.example` and docker-compose).
-3. `npm run video`. The output lands in `video/` (gitignored). Check the length (≤ 2:00) and watch it once in full.
+3. `npm run e2e` passes (every outcome is right on this stack), then `npm run video`. The output lands in `video/` (gitignored). Check the length (≤ 2:00) and watch it once in full.
 4. Upload as **unlisted** (YouTube) or share from Drive; open the link in a private window before putting it in the report and the form.
 
 ## Depends on

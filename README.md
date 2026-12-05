@@ -74,6 +74,7 @@ The files are in [samples/](samples/). They are fictional and every record name 
 Sample files are stored as binary in git (`.gitattributes`), so line endings never change their hash.
 - Browse the database: `npm run db:studio`
 - Unit tests: `npm test` (no Docker needed; registry and database are mocked)
+- End-to-end check: `npm run e2e` against the running stack (real registry and chain, no mocks). It registers a fresh test asset with two versions and checks every outcome: pending, verified, mismatch (including the older version a file matches), not registered and, with `DEMO_MODE=true`, proof failed after a simulated insider edit, then restores the record. Prints PASS/FAIL per check and exits 1 on any failure. Each run adds one asset named "E2E check …".
 
 ## Architecture
 
@@ -101,6 +102,7 @@ lib/chain.ts         read-only chain access (ethers.js)
 prisma/              database schema and migrations
 scripts/spike.mjs    day 1 integration spike
 scripts/seed.mjs     demo data through our own API (npm run seed)
+scripts/e2e.mjs      end-to-end check of every outcome (npm run e2e)
 samples/             fictional sample files, originals and tampered copies
 docs/                spike results, API contract
 docker-compose.yml   registry, chain, explorer, database, app (profile "app")
