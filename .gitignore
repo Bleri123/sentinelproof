@@ -43,3 +43,6 @@ next-env.d.ts
 
 # local registry storage (docker-compose bind mount)
 /.data/
+
+# demo video output (npm run video)
+/video/
