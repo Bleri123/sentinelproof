@@ -1,0 +1,6 @@
+# SAMPLE DATA - fictional company, for the SentinelProof demo only
+quarter,line,amount_eur
+2026-Q3,Revenue,2418300.00
+2026-Q3,Cost of services,1532100.00
+2026-Q3,Operating expenses,512400.00
+2026-Q3,Operating profit,373800.00

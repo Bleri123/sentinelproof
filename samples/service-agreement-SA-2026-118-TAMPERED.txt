@@ -1,0 +1,20 @@
+SAMPLE DOCUMENT - fictional parties, for the SentinelProof demo only
+
+SERVICE AGREEMENT  No. SA-2026-118
+
+Client:    Arbana Logistics L.L.C. (fictional)
+Provider:  Dardania Freight Sh.p.k. (fictional)
+
+1. Scope
+   Cold-chain transport on the Prishtina - Skopje route, 12 runs per year.
+
+2. Payment
+   EUR 15,000.00 (fifteen thousand euro), due 30 days after each invoice.
+
+3. Term
+   1 January 2027 - 31 December 2027.
+
+4. Termination
+   Either party may terminate with 60 days' written notice.
+
+Signed: 4 December 2026

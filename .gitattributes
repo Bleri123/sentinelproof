@@ -1,0 +1,2 @@
+# Sample files are hashed: keep their bytes identical on every machine
+samples/** binary
