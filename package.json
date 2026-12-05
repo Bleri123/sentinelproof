@@ -14,7 +14,8 @@
     "spike": "node scripts/spike.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "seed": "node scripts/seed.mjs"
+    "seed": "node scripts/seed.mjs",
+    "video": "node scripts/record-demo.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
@@ -36,6 +37,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
+    "playwright-core": "^1.65.2",
     "prisma": "^6.19.3",
     "tailwindcss": "4.3.3",
     "typescript": "^5",

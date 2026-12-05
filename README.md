@@ -52,6 +52,10 @@ npm run dev                   # app on http://localhost:3000
 - Day 1 spike (talks to the real registry and chain): `npm run spike`
 - API health check: http://localhost:3000/api/health
 
+### Demo video
+
+`npm run video` records the 2-minute submission video from a real browser session against the running stack, following [docs/demo-script.md](docs/demo-script.md). It needs Microsoft Edge and, once, `npx playwright-core install ffmpeg`. Output: `video/sentinelproof-demo.webm`.
+
 ### Demo data
 
 With the app running, `npm run seed` registers five sample records through our own API, so each one is a real TAR on the local chain (about 30 seconds). It is safe to run twice: records that already exist are skipped.
