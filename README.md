@@ -1,0 +1,65 @@
+# SentinelProof
+
+Tamper-evident integrity verification for documents, software releases and audit logs, built on the [Compellio Registry API](https://github.com/compellio/DCAP.Web).
+
+**Team ZeroTrust** · University "Isa Boletini", Mitrovica · BlockJump Open Innovation Challenges 2026, Challenge 3: Cybersecurity
+
+> Status: proof of concept, in development. Runs on a local blockchain. Not production-ready.
+
+## What it does
+
+1. A file is fingerprinted with SHA-256 **in the browser**. The file never leaves the machine.
+2. A small JSON integrity record (fingerprint + minimal metadata) is registered in the Compellio Registry, which anchors the record's checksum on-chain.
+3. Later, any copy of the file can be checked:
+   - we fetch the record and **independently** recompute its checksum (JCS, RFC 8785 + SHA-256) and compare it with the on-chain value from the record's smart contract;
+   - only if that proof holds do we compare the file's fingerprint with the registered one.
+
+A match proves the file is unchanged since registration. It does **not** prove the file was correct, safe or authentic when it was registered.
+
+## Run it
+
+Requirements: Docker Desktop, Node.js 20+.
+
+```bash
+docker compose up -d          # Registry :8080, local chain :8545, explorer :5100
+cp .env.example .env.local
+npm install
+npm run dev                   # app on http://localhost:3000
+```
+
+- Registry Swagger: http://localhost:8080/swagger
+- Block explorer: http://localhost:5100
+- Day 1 spike (talks to the real registry and chain): `node scripts/spike.mjs`
+
+## Architecture
+
+```
+Browser (Next.js) ──► Our API routes (Node) ──► Compellio Registry :8080 (Docker, v0.0.9)
+  SHA-256 locally      serial queue, DB           │
+  file never sent      ethers.js getChecksum ───► Local Anvil chain :8545 (chain 31337)
+```
+
+- [docs/spike-results.md](docs/spike-results.md): what we measured against the real registry.
+- [docs/api-contract.md](docs/api-contract.md): our backend routes; shapes in [lib/types.ts](lib/types.ts).
+
+## Repository layout
+
+```
+app/                 Next.js screens and app/api route handlers
+lib/registry.ts      Compellio client (canonical JSON, one write at a time)
+lib/proof.ts         independent proof: JCS + SHA-256 + getChecksum
+lib/types.ts         shared API types
+scripts/spike.mjs    day 1 integration spike
+docs/                spike results, API contract
+docker-compose.yml   registry, chain, explorer
+```
+
+## Security notes
+
+- The private key in `docker-compose.yml` is Anvil's **publicly known development key**, for the local chain only.
+- No keys or secrets are ever sent to the browser.
+- Only fingerprints and minimal metadata are registered; file contents are never stored or uploaded.
+
+## Team
+
+Bleon Nasufi (lead) · Elton Rexha · Erjon Abazi

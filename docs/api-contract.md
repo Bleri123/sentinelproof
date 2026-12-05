@@ -1,0 +1,65 @@
+# API contract (v1, 5 Dec 2026)
+
+Our own backend routes (Next.js Route Handlers under `app/api/`). The browser only talks to these, **never** to the Compellio Registry directly.
+Types live in [`lib/types.ts`](../lib/types.ts). Build screens against them with mock data until the real routes land; swap the mocks for `fetch` calls on Wed 9 Dec.
+
+All bodies are JSON. Errors use `{ "error": string }` with a 4xx/5xx status.
+
+## Assets
+
+### `GET /api/assets`
+Query: `q` (search name), `category`, `status`, `sort` (`createdAt` | `name` | `lastVerification`), `order` (`asc` | `desc`).
+Returns `Asset[]`.
+
+### `GET /api/assets/:id`
+Returns `Asset` (with all `versions`) plus `verifications: VerificationResult[]` (newest first).
+
+### `POST /api/assets` (register)
+The browser computes `fileHash` with Web Crypto. The file itself is never sent.
+```json
+{ "name": "Service Agreement SA-2026-118", "category": "Legal document",
+  "description": "optional, stays in our DB only",
+  "fileName": "service-agreement.pdf", "includeFileName": true,
+  "fileSize": 48213, "fileHash": "97eb4a91…b929" }
+```
+- `202` `Asset` with `status: "pending"` immediately (it is queued: one registration at a time).
+- The UI polls `GET /api/assets/:id` until `status` is `registered` or `failed`.
+
+### `POST /api/assets/:id/versions` (new version, registry `PUT`)
+Body: `{ "fileName"?, "fileSize", "fileHash" }`. Returns `202` `Asset`, same polling.
+
+## Verification
+
+### `POST /api/verify`
+```json
+{ "assetId": "ast_…", "fileHash": "54834eac…80e2" }
+```
+`assetId` is optional: without it we look the fingerprint up among registered assets (no match → `not_registered`).
+Returns `VerificationResult`. Order of checks, stopping at the first failure:
+
+| Step | key | What |
+|---|---|---|
+| 1 | `hash` | File hash received (computed in the browser) |
+| 2 | `fetch` | `GET /api/v1/TAR/{tarId}` from the registry |
+| 3 | `recompute` | `sha256(canonicalize(record.data))` equals the record's checksum |
+| 4 | `chain` | `getChecksum(version - 1)` read from the contract |
+| 5 | `proof` | recomputed checksum equals on-chain checksum, else `proof_failed` |
+| 6 | `compare` | `fileHash` equals `record.data.fileHash`, else `mismatch` (and check older versions) |
+
+**Fail closed:** any network error → `registry_unavailable`; any other exception → `error`. Never `verified`.
+
+### `GET /api/proof/:assetId?version=N`
+Record-only proof (no file). Returns `VerificationResult` with steps 2–5, outcome `verified` or `proof_failed`.
+
+## System
+
+### `GET /api/activity?type=…`
+Returns `ActivityEvent[]`, newest first.
+
+### `GET /api/health`
+Returns `Health`: registry reachable, chain id and block number, queue depth.
+
+## Demo only (behind `DEMO_MODE=true`)
+
+### `POST /api/demo/tamper-record`
+Simulates an insider who edits the stored off-chain record. **Our DB copy only, never the chain.** Used for the "proof failed" demo step. Disabled unless `DEMO_MODE=true`.

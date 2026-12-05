@@ -1,0 +1,51 @@
+# SentinelProof local stack
+# Based on Compellio's official DCAP.Web docker-compose.yml
+# https://github.com/compellio/DCAP.Web/blob/master/docker-compose.yml
+#
+#   Registry API   http://localhost:8080/api/v1/TAR   (Swagger: http://localhost:8080/swagger)
+#   Blockchain RPC http://localhost:8545              (Anvil, chain id 31337)
+#   Explorer       http://localhost:5100              (Otterscan)
+name: sentinelproof
+
+services:
+  registry-api:
+    # Pinned: v0.0.8+ fixes the duplicate 0x prefix on PUT (BlockJump #announcements, 2 Dec 2026)
+    image: ghcr.io/compellio/dcap-web:v0.0.9
+    depends_on: [ethereum]
+    ports:
+      - "8080:8080"
+    environment:
+      # Anvil's first default development account. PUBLICLY KNOWN, local chain only.
+      # Never use it on a live network. Never put any key in the frontend.
+      DCAP__PrivateKey: 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
+      DCAP__BlockchainUrl: http://ethereum:8545/
+      DCAP__BlockchainId: 31337
+      DCAP__UriPrefix: http://localhost:8080/api/v1/TAR/
+      ASPNETCORE_ENVIRONMENT: Development
+    volumes:
+      - registry-data:/data
+
+  ethereum:
+    # Local Ethereum chain for the PoC
+    image: ghcr.io/foundry-rs/foundry:stable
+    entrypoint: ["anvil"]
+    command: ["--host", "0.0.0.0", "--state", "/state/anvil.json", "--preserve-historical-states"]
+    stop_grace_period: 30s
+    user: root
+    ports:
+      - "8545:8545"
+    volumes:
+      - anvil-state:/state
+
+  explorer:
+    # Local block explorer, useful in the demo video
+    image: otterscan/otterscan:latest
+    depends_on: [ethereum]
+    ports:
+      - "5100:80"
+    environment:
+      ERIGON_URL: "http://127.0.0.1:8545"
+
+volumes:
+  registry-data:
+  anvil-state:
