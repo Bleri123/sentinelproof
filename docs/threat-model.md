@@ -29,7 +29,7 @@ Browser ──(fingerprint only)──> SentinelProof server ──> Compellio R
 
 ## Threats and what catches them
 
-Steps refer to the verification order in [api-contract.md](api-contract.md): 1 hash, 2 fetch the record, 3 recompute its checksum, 4 read the chain, 5 compare record and chain, 6 compare the file. Outcomes are those the contract specifies; the steps that need the proof module (#11) can be checked end to end with `npm run e2e` once it is merged.
+Steps refer to the verification order in [api-contract.md](api-contract.md): 1 hash, 2 fetch the record, 3 recompute its checksum, 4 read the chain, 5 compare record and chain, 6 compare the file. Outcomes are those the contract specifies; the steps that need the proof module (#11) are checked end to end with `npm run e2e`.
 
 | # | Attack | Example | Caught by | Outcome |
 |---|---|---|---|---|
@@ -62,5 +62,5 @@ Steps refer to the verification order in [api-contract.md](api-contract.md): 1 h
 
 ## Open items
 
-- **Threat 6, closed by the proof module (#11).** Found on 5 Dec 2026: a direct `PUT` to the registry with a fake fingerprint was accepted (201) and anchored on-chain as a new version, while our database still listed the old count. With the proof module, the same attack gives `proof_failed` for the genuine and the forged file alike (tested on the real stack; unit tests in `lib/proof.test.ts`). Still to do: an `npm run e2e` check for it. The registry API itself stays unauthenticated in the PoC.
+- **Threat 6, closed by the proof module (#11).** Found on 5 Dec 2026: a direct `PUT` to the registry with a fake fingerprint was accepted (201) and anchored on-chain as a new version, while our database still listed the old count. With the proof module, the same attack gives `proof_failed` for the genuine and the forged file alike (unit tests in `lib/proof.test.ts`; `npm run e2e` repeats the attack on the real stack on every run). The registry API itself stays unauthenticated in the PoC.
 - Proof receipts (#40), so a third party can re-check a result without trusting our server (threat 11).

@@ -7,9 +7,13 @@
 //
 // Only Node builtins, like scripts/seed.mjs. Each run adds one asset named "E2E check …" with two versions.
 // The insider checks run only when DEMO_MODE=true, and always restore the registry record afterwards.
+// The forged-version check adds a version straight through the registry API; it cannot be undone, so that run's
+// asset stays flagged as "proof failed" (each run uses a new asset, so later runs are unaffected).
 import { createHash, randomBytes } from "node:crypto";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+// The Compellio Registry API itself, used only by the forged-version check (as an outsider would reach it).
+const REGISTRY = process.env.REGISTRY_URL ?? "http://localhost:8080";
 const sha256 = (s) => createHash("sha256").update(s).digest("hex");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -169,6 +173,36 @@ try {
       }
     }
     if (tamperedOk) await expectVerify("genuine file after restore → verified", { assetId: asset.id, fileHash: h2 }, "verified", proofHolds);
+  }
+
+  // ---------------------------------------------------------------- forged version (threat 6, docs/threat-model.md)
+  // The registry API has no authentication: anyone who can reach it can PUT a new version, and the registry anchors
+  // it on-chain like a real one. SentinelProof must answer proof_failed. The chain keeps that version for good, so
+  // this runs last, on this run's own asset, which stays flagged afterwards (later runs use new assets).
+  const latest = await fetch(`${REGISTRY}/api/v1/TAR/${asset.tarId}`, { headers: { accept: "application/json" } })
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null);
+  if (!latest?.data) {
+    console.log(`\n${DIM}Forged-version checks skipped: the registry API is not reachable at ${REGISTRY} (set REGISTRY_URL).${RESET}`);
+  } else {
+    const forged = { ...latest.data, fileHash: hT, fileSize: Buffer.byteLength(tampered) };
+    const res = await fetch(`${REGISTRY}/api/v1/TAR/${asset.tarId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", accept: "application/json" },
+      body: JSON.stringify(forged),
+    });
+    const put = await res.json().catch(() => ({}));
+    const expected = asset.currentVersion + 1;
+    record(
+      "forged version: registry accepts a direct PUT, bypassing SentinelProof",
+      res.ok && put.version === expected,
+      res.ok ? `registry now at version ${put.version}` : `HTTP ${res.status}`,
+    );
+    if (res.ok) {
+      const flagsForgery = (r) => (/outside SentinelProof/.test(r.message ?? "") ? null : `message: ${r.message}`);
+      await expectVerify("forger's file after the forged version → proof failed", { assetId: asset.id, fileHash: hT }, "proof_failed", flagsForgery);
+      await expectVerify("genuine file after the forged version → proof failed", { assetId: asset.id, fileHash: h2 }, "proof_failed", flagsForgery);
+    }
   }
 } catch (e) {
   record("run aborted", false, e.message);

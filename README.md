@@ -75,7 +75,7 @@ The files are in [samples/](samples/). They are fictional and every record name 
 Sample files are stored as binary in git (`.gitattributes`), so line endings never change their hash.
 - Browse the database: `npm run db:studio`
 - Unit tests: `npm test` (no Docker needed; registry and database are mocked)
-- End-to-end check: `npm run e2e` against the running stack (real registry and chain, no mocks). It registers a fresh test asset with two versions and checks every outcome: pending, verified, mismatch (including the older version a file matches), not registered and, with `DEMO_MODE=true`, proof failed after a simulated insider edit, then restores the record. Prints PASS/FAIL per check and exits 1 on any failure. Each run adds one asset named "E2E check …".
+- End-to-end check: `npm run e2e` against the running stack (real registry and chain, no mocks). It registers a fresh test asset with two versions and checks every outcome: pending, verified, mismatch (including the older version a file matches), not registered and, with `DEMO_MODE=true`, proof failed after a simulated insider edit, then restores the record. Last, it adds a forged version straight through the registry API, as an outsider could, and expects proof failed (threat 6 in the threat model). Prints PASS/FAIL per check (20 in all) and exits 1 on any failure. Each run adds one asset named "E2E check …"; the forged version cannot be undone, so that asset stays flagged.
 
 ## Architecture
 
