@@ -6,6 +6,8 @@ Tamper-evident integrity verification for documents, software releases and audit
 
 > Status: proof of concept, in development. Runs on a local blockchain. Not production-ready.
 
+**PoC report:** [docs/SentinelProof_PoC_Report.pdf](docs/SentinelProof_PoC_Report.pdf) (4 pages, on Compellio's template).
+
 ## What it does
 
 1. A file is fingerprinted with SHA-256 **in the browser**. The file never leaves the machine.
@@ -105,7 +107,7 @@ scripts/spike.mjs    day 1 integration spike
 scripts/seed.mjs     demo data through our own API (npm run seed)
 scripts/e2e.mjs      end-to-end check of every outcome (npm run e2e)
 samples/             fictional sample files, originals and tampered copies
-docs/                spike results, API contract, threat model
+docs/                PoC report (PDF), spike results, API contract, threat model
 docker-compose.yml   registry, chain, explorer, database, app (profile "app")
 Dockerfile           production image of the app
 ```
