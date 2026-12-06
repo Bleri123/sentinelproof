@@ -55,7 +55,7 @@ npm run dev                   # app on http://localhost:3000
 
 ### Demo video
 
-`npm run video` records the 2-minute submission video from a real browser session against the running stack, following [docs/demo-script.md](docs/demo-script.md). It needs Microsoft Edge and, once, `npx playwright-core install ffmpeg`. Output: `video/sentinelproof-demo.webm`.
+`npm run video` records the 2-minute submission video from a real browser session against the running stack, following [docs/demo-script.md](docs/demo-script.md). It needs Microsoft Edge and, once, `npx playwright-core install ffmpeg`. Output: `video/sentinelproof-demo.webm` (1920×1080, VP9; encoding takes a few minutes after the run).
 
 ### Demo data
 
