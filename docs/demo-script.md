@@ -23,7 +23,8 @@ The contract is the fixed sample on the guided **Tamper demo** screen (`/demo`, 
 | 1:27 | 8 · Verify | Original → **Verified** again | The original verifies against the chain again. |
 | 1:36 | Asset details | The same record: fingerprint, TAR contract, registry checksum | The record: its fingerprint, its smart contract on the chain, and the registry checksum. |
 | 1:41 | Asset details | Verification history, one entry per check | Every check is kept with an explicit outcome. No “verified” without a proof. |
-| 1:46 | Closing card | | A match proves: unchanged since registration. Not that the file was correct or safe when registered. github.com/Bleri123/sentinelproof |
+| 1:42 | Adoption card | | Who pays, and the first pilot: the organisation that owns the records; a 30-day pilot with one organisation and one workflow; first interview, Celsius HVAC (see docs/adoption-notes.md) |
+| 1:50 | Closing card | | A match proves: unchanged since registration. Not that the file was correct or safe when registered. github.com/Bleri123/sentinelproof. Music credit |
 | 1:57 | End | | |
 
 ## Before recording

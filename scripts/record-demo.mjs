@@ -176,7 +176,7 @@ async function step(action, next, text, label, hold, focus) {
 }
 
 // ================================================================== scenes (see docs/demo-script.md)
-await card("SentinelProof", ["Security records nobody can quietly change.", "Team ZeroTrust · Compellio Registry API · local blockchain"], 4500);
+await card("SentinelProof", ["Security records nobody can quietly change.", "Team ZeroTrust · Compellio Registry API · local blockchain"], 4000);
 
 await goto("/");
 await caption("Everything here is live: the Compellio Registry and a local blockchain, running in Docker.");
@@ -220,11 +220,26 @@ await caption("The record: its fingerprint, its smart contract on the chain, and
 await sleep(3500);
 await show(page.getByText("Verification history").first());
 await caption("Every check is kept with an explicit outcome. No “verified” without a proof.");
-await sleep(4000);
+await sleep(3500);
+
+// Plan to adoption (30% of the score), from the report and docs/adoption-notes.md. Nothing here is a claim we can't back.
+await card(
+  "Who pays, and the first pilot",
+  [
+    "The organisation that owns the records: contracts, releases, audit logs.",
+    "First pilot: 30 days, one organisation, one workflow to protect.",
+    "First interview: Celsius HVAC. Paper sign-off today is safe, but slow.",
+  ],
+  8000,
+);
 
 await card(
   "A match proves: unchanged since registration.",
-  ["Not that the file was correct or safe when registered.", "github.com/Bleri123/sentinelproof"],
+  [
+    "Not that the file was correct or safe when registered.",
+    "github.com/Bleri123/sentinelproof",
+    `<span style="font-size:17px;color:#6f7c8b">Music: “Golden” by HoobeZa</span>`,
+  ],
   4500,
 );
 

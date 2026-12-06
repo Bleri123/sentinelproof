@@ -8,6 +8,10 @@
 #   Database       postgresql://localhost:5433        (PostgreSQL, local dev credentials only)
 #   App            http://localhost:3000              (only with --profile app)
 #
+# A host port already in use? Override it, e.g. REGISTRY_PORT=18080 docker compose --profile app up -d --build
+# (APP_PORT, REGISTRY_PORT, CHAIN_PORT, EXPLORER_PORT, POSTGRES_PORT). The app reaches the other services inside
+# Docker, so it keeps working; for npm run e2e, set REGISTRY_URL to the new registry port as well.
+#
 # Development:  docker compose up -d                       (services only; run the app with npm run dev)
 # Everything:   docker compose --profile app up -d --build (also builds and starts the app)
 name: sentinelproof
@@ -32,7 +36,7 @@ services:
       registry-data-init:
         condition: service_completed_successfully
     ports:
-      - "8080:8080"
+      - "${REGISTRY_PORT:-8080}:8080"
     environment:
       # Anvil's first default development account. PUBLICLY KNOWN, local chain only.
       # Never use it on a live network. Never put any key in the frontend.
@@ -53,7 +57,7 @@ services:
     stop_grace_period: 30s
     user: root
     ports:
-      - "8545:8545"
+      - "${CHAIN_PORT:-8545}:8545"
     volumes:
       - anvil-state:/state
 
@@ -62,9 +66,9 @@ services:
     image: otterscan/otterscan:latest
     depends_on: [ethereum]
     ports:
-      - "5100:80"
+      - "${EXPLORER_PORT:-5100}:80"
     environment:
-      ERIGON_URL: "http://127.0.0.1:8545"
+      ERIGON_URL: "http://127.0.0.1:${CHAIN_PORT:-8545}"
 
   postgres:
     # App database: assets, TAR ids, versions, verifications, activity. Never file contents.
@@ -74,7 +78,7 @@ services:
       POSTGRES_PASSWORD: sentinel-local-dev
       POSTGRES_DB: sentinelproof
     ports:
-      - "5433:5432"
+      - "${POSTGRES_PORT:-5433}:5432"
     volumes:
       - pg-data:/var/lib/postgresql/data
     healthcheck:
@@ -96,7 +100,7 @@ services:
       ethereum:
         condition: service_started
     ports:
-      - "3000:3000"
+      - "${APP_PORT:-3000}:3000"
     environment:
       DATABASE_URL: postgresql://sentinel:sentinel-local-dev@postgres:5432/sentinelproof
       REGISTRY_URL: http://registry-api:8080
