@@ -20,7 +20,7 @@ A match proves the file is unchanged since registration. It does **not** prove t
 
 ## For evaluators: check it in 10 minutes
 
-Report: [docs/SentinelProof_PoC_Report.pdf](docs/SentinelProof_PoC_Report.pdf) · Demo video: [Google Drive](https://drive.google.com/file/d/1r5zKLhB1kjWyBpVYPdWF6DfPtIA6FCNI/view) (1:47)
+Report: [docs/SentinelProof_PoC_Report.pdf](docs/SentinelProof_PoC_Report.pdf) · Demo video: [Google Drive](https://drive.google.com/file/d/1uAE0EmEkflExyqjzcWt15fUHdj-ZzR1t/view) (under 2 minutes)
 
 1. **Start it.** Needs only Docker Desktop. About 3 minutes the first time; everything runs locally (Compellio Registry v0.0.9, an Anvil chain, PostgreSQL), no accounts or keys.
    ```bash
