@@ -32,8 +32,8 @@ They would try it, on one condition: once the company has grown and its current 
 - **Today:** documents are printed and authorised by hand by a few senior people. Safe, but slow.
 - **The problem is real:** changed or disputed records have happened a couple of times. A small team fixes them quickly; a growing one cannot.
 - **Value they see:** protecting private documents, and more so as more people handle them.
-- **Pilot:** conditional interest, tied to growth. For the next conversations, firms that already have more people handling documents are the better first pilot.
+- **Pilot:** conditional interest, tied to growth. Firms that already have more people handling documents are the better first pilot.
 
-## Next conversations
+## Further conversations
 
-Planned: the university IT office, and a software company from the BlockJump / Kutia network. Same questions; ask the pilot question during the interview.
+Celsius HVAC is the one interview we completed before the submission (13 Dec 2026). If we continue after the challenge, the next ones to ask are the university IT office and a software company from the BlockJump / Kutia network, with the same questions and the pilot question asked during the interview.
